@@ -34,20 +34,6 @@ TYPESAFE_HOST = "https://api.typesafe.ai/v1/systemone"
 JEV_AGENT_HOST = "https://jev-agent.com/api/v1/systemone"
 JEV_AI_HOST = "https://jev-ai.org/api/v1/systemone/"
 OPENCODE_ZEN_HOST = "https://opencode.ai/zen/v1/chat/completions"
-GROQ_CHAT_HOST = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
-
-
-def groq_credentials() -> tuple[str, str]:
-    """Return (groq_key, groq_model) if configured."""
-    key = os.getenv("GROQ_API_KEY", "") or GROQ_API_KEY
-    if not key:
-        llm_k = os.getenv("LLM_API_KEY", "")
-        if llm_k.startswith("gsk_"):
-            key = llm_k
-    model = os.getenv("GROQ_MODEL", "") or GROQ_MODEL
-    return key, model
 
 
 def jev_credentials() -> tuple[str, str]:
@@ -59,8 +45,6 @@ def jev_credentials() -> tuple[str, str]:
     if not url:
         if key.startswith("sk-jev-"):
             url = JEV_AI_HOST
-        elif key.startswith("gsk_"):
-            url = GROQ_CHAT_HOST
         elif key.startswith("oc_sk_"):
             url = OPENCODE_ZEN_HOST
         elif (agent_key or key.startswith("jv_live_")) and not api_key:
