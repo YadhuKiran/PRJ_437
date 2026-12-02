@@ -24,7 +24,7 @@ from typing import Any
 from .base import BaseAIProvider
 from .mock_provider import MockProvider
 from .redactor import redact_pii_with_counts
-from ..config import JEV_MODEL, jev_credentials
+from ..config import GROQ_CHAT_HOST, JEV_MODEL, groq_credentials, jev_credentials
 
 QUESTIONS_BATCH_1 = {
     "immediate_danger": {
@@ -188,12 +188,64 @@ def _build_state(redacted_text: str, reporter_type: str, base) -> str:
 
 def _is_chat_completions_host(host: str) -> bool:
     h = (host or "").lower()
-    return "opencode.ai" in h or h.rstrip("/").endswith("/chat/completions")
+    return "opencode.ai" in h or "api.groq.com" in h or h.rstrip("/").endswith("/chat/completions")
 
 
-def _build_chat_payload(model: str, state: str, questions: dict) -> bytes:
+def _groq_grounded_summary(redacted_text: str, answers: dict, fallback_summary: str) -> tuple[str, str]:
+    """Best-effort 1-2 sentence staff summary using Groq, grounded in redacted text + Jev answers."""
+    g_key, g_model = groq_credentials()
+    if not g_key:
+        return fallback_summary, "local-rules"
+    compact_jev = {
+        k: v.get("answer")
+        for k, v in (answers or {}).items()
+        if isinstance(v, dict) and v.get("answer") is not None
+    }
+    prompt = (
+        "Write a concise, neutral 1-2 sentence caseworker summary of the redacted incident report below, "
+        "incorporating the structured Jev triage signals (urgency, support_pathway, immediate_danger, etc.). "
+        "Do NOT invent any names, dates, or facts not present in the redacted text or Jev signals, and do NOT mention 911. "
+        "Return plain text only (no markdown, no bullet points).\n\n"
+        f"Jev signals: {json.dumps(compact_jev)}\n\n"
+        f"Redacted report:\n{(redacted_text or '')[:2500]}"
+    )
+    body = json.dumps({
+        "model": g_model,
+        "temperature": 0,
+        "max_tokens": 450,
+        "messages": [
+            {"role": "system", "content": "You summarize redacted domestic violence intake reports for trained caseworkers."},
+            {"role": "user", "content": prompt},
+        ],
+    }).encode()
+    req = urllib.request.Request(
+        GROQ_CHAT_HOST,
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {g_key}",
+            "User-Agent": "SafeReport/1.0",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode())
+            text = ((((data.get("choices") or [{}])[0]).get("message") or {}).get("content") or "").strip()
+            if len(text) >= 15:
+                return text[:500], f"groq:{g_model}"
+    except Exception:
+        pass
+    return fallback_summary, "local-rules"
+
+
+def _build_chat_payload(model: str, state: str, questions: dict, host: str = "") -> bytes:
     """Adapt bounded Jev questions into an OpenAI-compatible JSON-mode request."""
-    effective_model = "deepseek-v4.1-flash-free" if (not model or model == "jev-latest") else model
+    if "api.groq.com" in (host or "").lower():
+        _, g_model = groq_credentials()
+        effective_model = g_model if (not model or model == "jev-latest") else model
+    else:
+        effective_model = "deepseek-v4.1-flash-free" if (not model or model == "jev-latest") else model
     q_spec = {}
     for qid, q in questions.items():
         qtype = q.get("type", "noul")
@@ -257,7 +309,7 @@ def _post_jev(state: str, questions: dict, timeout: int = 25) -> dict:
     if not is_chat and "jev-ai.org" in (host or "") and model_name not in ("jev-latest",):
         model_name = "jev-latest"
     body = (
-        _build_chat_payload(model_name, state, questions)
+        _build_chat_payload(model_name, state, questions, host)
         if is_chat
         else json.dumps({
             "model": model_name,
@@ -283,6 +335,21 @@ def _post_jev(state: str, questions: dict, timeout: int = 25) -> dict:
             detail = e.read().decode()[:500]
         except Exception:
             detail = ""
+        g_key, g_model = groq_credentials()
+        if g_key and not is_chat and e.code in (401, 402, 429):
+            g_body = _build_chat_payload(g_model, state, questions, GROQ_CHAT_HOST)
+            g_req = urllib.request.Request(
+                GROQ_CHAT_HOST,
+                data=g_body,
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {g_key}",
+                    "User-Agent": "SafeReport/1.0",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(g_req, timeout=timeout) as g_resp:
+                return _parse_chat_response(json.loads(g_resp.read().decode()))
         if e.code == 401:
             raise RuntimeError(f"Jev auth failed (401 - wrong host/key pair). {detail}")
         if e.code == 429:
@@ -491,12 +558,15 @@ class JevProvider(BaseAIProvider):
             **_normalize_answers(raw2, QUESTIONS_BATCH_2),
         }
         model_snapshot = p2.get("model") or p1.get("model") or JEV_MODEL
+        summary_text, summary_source = _groq_grounded_summary(redacted_text, answers, base.summary)
+        base = base.model_copy(update={"summary": summary_text})
 
         self.last_meta = {
             "provider": "jev-live",
             "live": True,
             "jev_source": "live",
             "jev_model": model_snapshot,
+            "summary_source": summary_source,
             "jev_latency_ms": latency_ms,
             "pii_redacted": True,
             "redaction_count": redaction_count,
