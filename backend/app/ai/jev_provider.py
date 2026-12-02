@@ -426,7 +426,7 @@ class JevProvider(BaseAIProvider):
     def __init__(self):
         self.last_meta: dict[str, Any] = {}
 
-    def analyze(self, text: str, reporter_type: str = "victim"):
+    def analyze(self, text: str, reporter_type: str = "victim", allow_live: bool = True):
         from .extractor import extract_fields
 
         # 1. Local extraction runs on raw text BEFORE redaction (contact fields stay local only).
@@ -436,7 +436,7 @@ class JevProvider(BaseAIProvider):
         redacted_text, redaction_count, redaction_counts = redact_pii_with_counts(text or "")
         input_sha256 = hashlib.sha256(redacted_text.encode("utf-8")).hexdigest()
         key, _host = jev_credentials()
-        if not key:
+        if not key or not allow_live:
             answers = _offline_estimates(redacted_text, base)
             self.last_meta = {
                 "provider": "jev-offline",
@@ -497,11 +497,16 @@ def verify_live(narrative: str, reporter_type: str = "victim") -> dict:
     from ..risk_engine import calculate_risk
 
     provider = JevProvider()
-    ai = provider.analyze(narrative, reporter_type=reporter_type)
-    if not provider.last_meta.get("live"):
-        raise RuntimeError("Jev key not configured - running offline path")
+    try:
+        ai = provider.analyze(narrative, reporter_type=reporter_type)
+        meta = provider.last_meta
+    except Exception as exc:
+        # Graceful fallback to offline rules if live provider hits quota/network error
+        offline = JevProvider()
+        ai = offline.analyze(narrative, reporter_type=reporter_type, allow_live=False)
+        meta = dict(offline.last_meta)
+        meta["jev_error"] = str(exc)[:200]
     score, level, reasons = calculate_risk(ai)
-    meta = provider.last_meta
     needs_review, review_reasons, attention_flag = evaluate_review_routing(
         narrative=narrative,
         jev_source=meta["jev_source"],

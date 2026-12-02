@@ -106,6 +106,8 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
   const [editFieldVal, setEditFieldVal] = useState('');
   const [preciseCoords, setPreciseCoords] = useState<string | null>(null);
   const [exportScope, setExportScope] = useState('shelter');
+  const [shareOverrideOpen, setShareOverrideOpen] = useState(false);
+  const [shareOverrideReason, setShareOverrideReason] = useState('');
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
 
@@ -485,8 +487,31 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
     }
   }
 
-  async function downloadBrief(mode: 'internal' | 'shareable') {
-    const q = mode === 'shareable' ? `mode=shareable&scope=${encodeURIComponent(exportScope)}` : 'mode=internal';
+  async function downloadBrief(mode: 'internal' | 'shareable', override = false) {
+    let q = 'mode=internal';
+    if (mode === 'shareable') {
+      const hasConsent = latestConsentByScope[exportScope]?.status === 'granted';
+      if (!hasConsent && !override) {
+        if (isAdmin) {
+          setShareOverrideOpen(true);
+          showToast(`No granted consent for '${exportScope}'. Enter an admin imminent-danger override reason below or record consent first.`);
+          return;
+        }
+        setTab('overview');
+        setConsentScope(exportScope);
+        setConsentStatus('granted');
+        showToast(`Record granted reporter consent for '${exportScope}' in Overview first.`);
+        return;
+      }
+      q = `mode=shareable&scope=${encodeURIComponent(exportScope)}`;
+      if (override) {
+        if (shareOverrideReason.trim().length < 10) {
+          showToast('Override reason must be at least 10 characters.');
+          return;
+        }
+        q += `&imminent_danger_override=true&override_reason=${encodeURIComponent(shareOverrideReason.trim())}`;
+      }
+    }
     try {
       const res = await fetch(`${API}/api/reports/${id}/export/brief.pdf?${q}`, { headers: authHeaders() });
       if (!res.ok) {
@@ -501,6 +526,8 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
       a.download = `${rep?.case_id || 'case'}_${mode}_brief.pdf`;
       a.click();
       URL.revokeObjectURL(url);
+      setShareOverrideOpen(false);
+      setShareOverrideReason('');
       showToast(`Exported ${mode} brief (audit logged).`);
     } catch {
       showToast('Export failed.');
@@ -727,6 +754,25 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {shareOverrideOpen && isAdmin && (
+        <div className="card" style={{ marginTop: 10, padding: 12, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <strong style={{ fontSize: 13 }}>Admin override for shareable brief ({exportScope}):</strong>
+          <input
+            type="text"
+            value={shareOverrideReason}
+            onChange={(e) => setShareOverrideReason(e.target.value)}
+            placeholder="Imminent-danger override reason (min 10 chars)"
+            style={{ flex: '1 1 260px', padding: '6px 10px', borderRadius: 8, border: '1px solid var(--line)', fontSize: 13 }}
+          />
+          <button type="button" className="btn secondary" style={{ padding: '6px 12px', fontSize: 13 }} onClick={() => downloadBrief('shareable', true)}>
+            Export with override
+          </button>
+          <button type="button" className="btn ghost" style={{ padding: '6px 10px', fontSize: 13 }} onClick={() => setShareOverrideOpen(false)}>
+            Cancel
+          </button>
         </div>
       )}
 
