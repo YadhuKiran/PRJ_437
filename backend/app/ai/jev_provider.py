@@ -185,17 +185,65 @@ def _build_state(redacted_text: str, reporter_type: str, base) -> str:
     )
 
 
+def _is_chat_completions_host(host: str) -> bool:
+    h = (host or "").lower()
+    return "opencode.ai" in h or h.rstrip("/").endswith("/chat/completions")
+
+
+def _build_chat_payload(model: str, state: str, questions: dict) -> bytes:
+    """Adapt bounded Jev questions into an OpenAI-compatible JSON-mode request."""
+    effective_model = "deepseek-v4.1-flash-free" if (not model or model == "jev-latest") else model
+    q_spec = {}
+    for qid, q in questions.items():
+        qtype = q.get("type", "noul")
+        if qtype == "noul":
+            q_spec[qid] = {"type": "noul", "return": {"noul": "float 0..1"}, "instructions": q.get("instructions", "")}
+        elif qtype == "choice":
+            q_spec[qid] = {
+                "type": "choice",
+                "options": list((q.get("choices") or {}).keys()),
+                "return": {"choice": "one option key"},
+                "instructions": q.get("instructions", ""),
+            }
+        else:
+            q_spec[qid] = {"type": "score", "return": {"score": "number 0..10"}, "instructions": q.get("instructions", "")}
+    prompt = (
+        "Answer each bounded triage question from the redacted report state. "
+        "Reply with ONLY a valid JSON object mapping each question id to its answer object.\n\n"
+        f"Questions:\n{json.dumps(q_spec)}\n\nState:\n{(state or '')[:3500]}"
+    )
+    return json.dumps({
+        "model": effective_model,
+        "temperature": 0,
+        "messages": [
+            {"role": "system", "content": "You are a strict JSON triage classifier. Output JSON only."},
+            {"role": "user", "content": prompt},
+        ],
+    }).encode()
+
+
+def _parse_chat_response(raw: dict) -> dict:
+    content = (((raw.get("choices") or [{}])[0]).get("message") or {}).get("content", "")
+    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip(), flags=re.IGNORECASE)
+    parsed = json.loads(cleaned)
+    return parsed if isinstance(parsed, dict) else {}
+
+
 def _post_jev(state: str, questions: dict, timeout: int = 15) -> dict:
     """Single round trip for a batch of questions."""
     key, host = jev_credentials()
     if not key:
         raise RuntimeError("Jev not configured (set JEV_API_KEY or JEV_AGENT_KEY)")
-    body = json.dumps(
-        {"model": JEV_MODEL, "state": (state or "")[:4000], "questions": questions}
-    ).encode()
+    is_chat = _is_chat_completions_host(host)
+    body = (
+        _build_chat_payload(JEV_MODEL, state, questions)
+        if is_chat
+        else json.dumps({"model": JEV_MODEL, "state": (state or "")[:4000], "questions": questions}).encode()
+    )
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {key}",
+        "User-Agent": "SafeReport/1.0",
     }
     if "openrouter" in (host or ""):
         headers["HTTP-Referer"] = "https://safereport.replit.app"
@@ -203,7 +251,8 @@ def _post_jev(state: str, questions: dict, timeout: int = 15) -> dict:
     req = urllib.request.Request(host, data=body, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode())
+            data = json.loads(resp.read().decode())
+            return _parse_chat_response(data) if is_chat else data
     except urllib.error.HTTPError as e:
         try:
             detail = e.read().decode()[:500]
