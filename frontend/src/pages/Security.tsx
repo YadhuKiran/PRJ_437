@@ -15,6 +15,7 @@ export default function Security({ onOpenTeam }: { onOpenTeam?: () => void }) {
     jev_model?: string;
     jev_latency_ms?: number;
     jev_answers?: Record<string, { type: string; answer: unknown; confidence?: number | null }>;
+    meta?: { jev_error?: string };
   } | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [oldPw, setOldPw] = useState('');
@@ -96,6 +97,11 @@ export default function Security({ onOpenTeam }: { onOpenTeam?: () => void }) {
                     Source: <strong>{verifyDetail.jev_source === 'live' ? `Jev live (${verifyDetail.jev_model || 'jev-latest'})` : 'Local rules (offline estimate)'}</strong>
                     {verifyDetail.jev_latency_ms != null ? ` · ${verifyDetail.jev_latency_ms}ms` : ''}
                   </div>
+                  {verifyDetail.jev_source !== 'live' && verifyDetail.meta?.jev_error && (
+                    <div className="card-sub" style={{ marginBottom: 8, color: '#fde68a' }}>
+                      Live fallback reason: {verifyDetail.meta.jev_error}
+                    </div>
+                  )}
                   {Object.entries(verifyDetail.jev_answers).map(([qid, ans]) => {
                     const isNoul = ans.type === 'noul' && typeof ans.answer === 'number';
                     const pct = isNoul ? Math.round(Number(ans.answer) * 100) : 0;
