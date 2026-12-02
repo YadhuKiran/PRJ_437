@@ -32,6 +32,7 @@ JEV_MIN_CONFIDENCE = float(os.getenv("JEV_MIN_CONFIDENCE", "0.6"))
 
 TYPESAFE_HOST = "https://api.typesafe.ai/v1/systemone"
 JEV_AGENT_HOST = "https://jev-agent.com/api/v1/systemone"
+JEV_AI_HOST = "https://jev-ai.org/api/v1/systemone/"
 OPENCODE_ZEN_HOST = "https://opencode.ai/zen/v1/chat/completions"
 
 
@@ -42,7 +43,9 @@ def jev_credentials() -> tuple[str, str]:
     key = api_key or agent_key or os.getenv("OPENROUTER_API_KEY", "")
     url = os.getenv("JEV_API_URL", "") or os.getenv("JEV_AGENT_URL", "") or JEV_API_URL
     if not url:
-        if key.startswith("oc_sk_"):
+        if key.startswith("sk-jev-"):
+            url = JEV_AI_HOST
+        elif key.startswith("oc_sk_"):
             url = OPENCODE_ZEN_HOST
         elif (agent_key or key.startswith("jv_live_")) and not api_key:
             url = JEV_AGENT_HOST

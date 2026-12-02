@@ -14,6 +14,7 @@ Architecture:
 """
 import hashlib
 import json
+import os
 import re
 import time
 import urllib.error
@@ -229,16 +230,40 @@ def _parse_chat_response(raw: dict) -> dict:
     return parsed if isinstance(parsed, dict) else {}
 
 
-def _post_jev(state: str, questions: dict, timeout: int = 15) -> dict:
+def _format_systemone_questions(questions: dict) -> dict:
+    """Ensure question shapes match jev-ai.org / SystemOne schema."""
+    out = {}
+    for qid, q in questions.items():
+        qtype = q.get("type", "noul")
+        if qtype == "noul":
+            out[qid] = {"type": "noul", "instructions": q.get("instructions", "")}
+        elif qtype == "score":
+            crit = q.get("criteria")
+            if isinstance(crit, dict):
+                crit = list(crit.keys())
+            out[qid] = {"type": "score", "instructions": q.get("instructions", ""), "criteria": crit or ["none", "mild", "moderate", "severe"]}
+        else:
+            out[qid] = q
+    return out
+
+
+def _post_jev(state: str, questions: dict, timeout: int = 25) -> dict:
     """Single round trip for a batch of questions."""
     key, host = jev_credentials()
     if not key:
         raise RuntimeError("Jev not configured (set JEV_API_KEY or JEV_AGENT_KEY)")
     is_chat = _is_chat_completions_host(host)
+    model_name = os.getenv("JEV_MODEL", "") or JEV_MODEL
+    if not is_chat and "jev-ai.org" in (host or "") and model_name not in ("jev-latest",):
+        model_name = "jev-latest"
     body = (
-        _build_chat_payload(JEV_MODEL, state, questions)
+        _build_chat_payload(model_name, state, questions)
         if is_chat
-        else json.dumps({"model": JEV_MODEL, "state": (state or "")[:4000], "questions": questions}).encode()
+        else json.dumps({
+            "model": model_name,
+            "state": (state or "")[:4000],
+            "questions": _format_systemone_questions(questions),
+        }).encode()
     )
     headers = {
         "Content-Type": "application/json",
