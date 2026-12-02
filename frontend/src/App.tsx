@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import TopNavigation from './components/TopNavigation';
+import TopNavigation, { type NotificationItem } from './components/TopNavigation';
+import { api } from './api';
 import QuickExit from './components/QuickExit';
 import Landing from './pages/Landing';
 import ReportWizard from './pages/ReportWizard';
@@ -18,7 +19,7 @@ import Insights from './pages/Insights';
 import Evaluation from './pages/Evaluation';
 import DataInspector from './pages/DataInspector';
 import { BentoGrid, BentoCard } from './components/ui';
-import type { PublicView, StaffView } from './types';
+import type { PublicView, ReportItem, StaffView } from './types';
 import { LangContext, t, type Lang } from './i18n';
 
 export default function App() {
@@ -31,6 +32,7 @@ export default function App() {
   const [queueTab, setQueueTab] = useState<'unassigned' | 'me' | 'needs_review' | 'overdue' | 'all'>('all');
   const [logged, setLogged] = useState(!!localStorage.getItem('token'));
   const [urgent, setUrgent] = useState(0);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [lang, setLang] = useState<Lang>('en');
   const [theme, setTheme] = useState<'light' | 'dark'>(
     () => (localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'),
@@ -57,6 +59,36 @@ export default function App() {
     window.addEventListener('safereport:auth-expired', onExpired);
     return () => window.removeEventListener('safereport:auth-expired', onExpired);
   }, []);
+
+  useEffect(() => {
+    if (mode !== 'staff' || !logged) return;
+    let alive = true;
+    api('/api/reports?sort=priority&page=1&page_size=50')
+      .then((r) => {
+        if (!alive) return;
+        const rows: ReportItem[] = Array.isArray(r) ? r : (r.items || []);
+        const alerts: NotificationItem[] = [];
+        for (const item of rows) {
+          if (item.status === 'closed') continue;
+          const band = item.final_level || item.risk_level;
+          if (item.message_attention) {
+            alerts.push({ id: item.id, case_id: item.case_id, reason: 'Urgent message', level: 'overdue', meta: item.location || 'Reporter message' });
+          } else if (item.is_overdue) {
+            alerts.push({ id: item.id, case_id: item.case_id, reason: 'Overdue SLA', level: 'overdue', meta: item.assigned_to || 'Unassigned' });
+          } else if (item.needs_review) {
+            alerts.push({ id: item.id, case_id: item.case_id, reason: 'Needs review', level: 'soon', meta: band ? `${band} risk` : 'Pending review' });
+          } else if (band === 'HIGH') {
+            alerts.push({ id: item.id, case_id: item.case_id, reason: 'HIGH risk', level: 'overdue', meta: item.assigned_to || 'Unassigned' });
+          }
+        }
+        setNotifications(alerts);
+        setUrgent(alerts.length);
+      })
+      .catch(() => {
+        // ignore transient errors in background notification refresh
+      });
+    return () => { alive = false; };
+  }, [mode, logged, staffView, openId]);
 
   function goPublic(v: PublicView) {
     setMode('public');
@@ -97,6 +129,8 @@ export default function App() {
         onDisguise={() => setDisguised(true)}
         theme={theme}
         onToggleTheme={toggleTheme}
+        notifications={notifications}
+        onOpenCase={(id) => { setMode('staff'); setOpenId(id); }}
       />
 
       {/* Staff entry point - visible from the public side without exposing the workspace */}

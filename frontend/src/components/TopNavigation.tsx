@@ -1,12 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ShieldCheck, Bell, Menu, X, LogOut, Sun, Moon } from 'lucide-react';
 import type { PublicView, StaffView } from '../types';
 import { LANG_LABELS, t, type Lang } from '../i18n';
 
 type View = PublicView | StaffView;
 
+export interface NotificationItem {
+  id: number;
+  case_id: string;
+  reason: string;
+  level: 'overdue' | 'soon' | 'ok';
+  meta?: string;
+}
+
 export default function TopNavigation({
-  mode, view, goPublic, goStaff, logged, urgentCount, onLogout, lang, setLang, onDisguise, theme = 'light', onToggleTheme,
+  mode, view, goPublic, goStaff, logged, urgentCount, onLogout, lang, setLang, onDisguise, theme = 'light', onToggleTheme, notifications = [], onOpenCase,
 }: {
   mode: 'public' | 'staff';
   view: View;
@@ -20,10 +28,32 @@ export default function TopNavigation({
   onDisguise: () => void;
   theme?: 'light' | 'dark';
   onToggleTheme?: () => void;
+  notifications?: NotificationItem[];
+  onOpenCase?: (id: number) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const notifRef = useRef<HTMLDivElement | null>(null);
   const username = localStorage.getItem('username') || '';
   const role = (localStorage.getItem('role') || '').replace('_', ' ');
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    function onDocClick(e: MouseEvent) {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    }
+    function onEsc(e: KeyboardEvent) {
+      if (e.key === 'Escape') setNotifOpen(false);
+    }
+    document.addEventListener('mousedown', onDocClick);
+    window.addEventListener('keydown', onEsc);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      window.removeEventListener('keydown', onEsc);
+    };
+  }, [notifOpen]);
 
   function nav(v: View) {
     setOpen(false);
@@ -100,13 +130,92 @@ export default function TopNavigation({
             </>
           )}
           {mode === 'staff' && logged && (
-            <button
-              className="notif" aria-label={`${urgentCount} high-risk cases need review`}
-              onClick={() => nav('cases')} title="High-risk cases needing review"
-            >
-              <Bell size={17} aria-hidden="true" />
-              {urgentCount > 0 && <span className="notif-badge">{urgentCount}</span>}
-            </button>
+            <div ref={notifRef} style={{ position: 'relative' }}>
+              <button
+                className="notif"
+                aria-label={`${urgentCount} high-risk or urgent notifications`}
+                aria-expanded={notifOpen}
+                onClick={() => setNotifOpen((v) => !v)}
+                title="Case notifications"
+              >
+                <Bell size={17} aria-hidden="true" />
+                {urgentCount > 0 && <span className="notif-badge">{urgentCount}</span>}
+              </button>
+              {notifOpen && (
+                <div
+                  role="dialog"
+                  aria-label="Notifications"
+                  style={{
+                    position: 'absolute',
+                    right: 0,
+                    top: 44,
+                    width: 330,
+                    maxWidth: '90vw',
+                    maxHeight: 400,
+                    overflowY: 'auto',
+                    background: 'var(--card)',
+                    border: '1px solid var(--line)',
+                    borderRadius: 'var(--r-card)',
+                    boxShadow: 'var(--shadow-hover)',
+                    padding: 12,
+                    zIndex: 80,
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, paddingBottom: 6, borderBottom: '1px solid var(--line)' }}>
+                    <strong style={{ fontSize: 13.5, color: 'var(--heading)' }}>
+                      Notifications ({notifications.length})
+                    </strong>
+                    <button
+                      type="button"
+                      className="btn ghost"
+                      style={{ padding: '3px 8px', fontSize: 12 }}
+                      onClick={() => { setNotifOpen(false); nav('cases'); }}
+                    >
+                      Triage queue
+                    </button>
+                  </div>
+                  {notifications.length === 0 ? (
+                    <p className="card-sub" style={{ margin: '8px 0', fontSize: 13 }}>
+                      All caught up - no urgent case alerts right now.
+                    </p>
+                  ) : (
+                    <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
+                      {notifications.slice(0, 12).map((n) => (
+                        <li key={n.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNotifOpen(false);
+                              if (onOpenCase) onOpenCase(n.id);
+                              else nav('cases');
+                            }}
+                            style={{
+                              width: '100%',
+                              textAlign: 'left',
+                              padding: '8px 10px',
+                              borderRadius: 'var(--r-inner)',
+                              border: '1px solid var(--line)',
+                              background: 'var(--card-warm)',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              gap: 8,
+                            }}
+                          >
+                            <div>
+                              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--heading)' }}>{n.case_id}</div>
+                              {n.meta && <div className="meta" style={{ fontSize: 11.5 }}>{n.meta}</div>}
+                            </div>
+                            <span className={`sla-chip ${n.level}`}>{n.reason}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
           )}
           {mode === 'staff' && logged && (
             <span className="profile-chip" title={role}>

@@ -596,4 +596,32 @@ describe('SafeReport UI', () => {
     expect(screen.getByRole('button', { name: /घटना की रिपोर्ट करें/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /तुरंत बाहर निकलें/i })).toBeInTheDocument();
   });
+
+  it('TopNavigation notification bell opens dropdown and opens selected case', async () => {
+    localStorage.setItem('token', 'tok');
+    localStorage.setItem('role', 'case_handler');
+    localStorage.setItem('username', 'handler');
+    const TopNavigation = (await import('../components/TopNavigation')).default;
+    const onOpenCase = vi.fn();
+    render(
+      <TopNavigation
+        mode="staff"
+        view="dashboard"
+        goPublic={vi.fn()}
+        goStaff={vi.fn()}
+        logged={true}
+        urgentCount={1}
+        onLogout={vi.fn()}
+        lang="en"
+        setLang={vi.fn()}
+        onDisguise={vi.fn()}
+        notifications={[{ id: 42, case_id: 'SR-45012', reason: 'Overdue SLA', level: 'overdue', meta: 'Mumbai' }]}
+        onOpenCase={onOpenCase}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /1 high-risk or urgent notifications/i }));
+    expect(screen.getByRole('dialog', { name: /Notifications/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /SR-45012/i }));
+    expect(onOpenCase).toHaveBeenCalledWith(42);
+  });
 });
