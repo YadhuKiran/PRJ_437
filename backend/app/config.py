@@ -28,6 +28,7 @@ JEV_API_KEY = os.getenv("JEV_API_KEY", "") or os.getenv("TYPESAFE_API_KEY", "")
 JEV_AGENT_KEY = os.getenv("JEV_AGENT_KEY", "")
 JEV_API_URL = os.getenv("JEV_API_URL", "") or os.getenv("JEV_AGENT_URL", "")
 JEV_MODEL = os.getenv("JEV_MODEL", "jev-latest")
+JEV_MIN_CONFIDENCE = float(os.getenv("JEV_MIN_CONFIDENCE", "0.6"))
 
 TYPESAFE_HOST = "https://api.typesafe.ai/v1/systemone"
 JEV_AGENT_HOST = "https://jev-agent.com/api/v1/systemone"
@@ -46,4 +47,46 @@ def jev_credentials() -> tuple[str, str]:
 
 
 def is_dev_secret() -> bool:
-    return JWT_SECRET in ("dev-only-secret-change-me", "change-me-to-a-long-random-secret", "")
+    secret = os.getenv("JWT_SECRET", JWT_SECRET)
+    return secret in ("dev-only-secret-change-me", "change-me-to-a-long-random-secret", "")
+
+
+ENV = os.getenv("ENV", "development").strip().lower()
+
+
+def is_production() -> bool:
+    return os.getenv("ENV", ENV).strip().lower() in ("prod", "production")
+
+
+def validate_prod_config(db=None) -> None:
+    """Fail fast in production if unsafe demo defaults are active."""
+    if not is_production():
+        return
+    secret = os.getenv("JWT_SECRET", JWT_SECRET)
+    if is_dev_secret() or len(secret) < 32:
+        raise RuntimeError("ENV=production requires a non-default JWT_SECRET (>= 32 chars)")
+    if os.getenv("SEED_DEMO", "") == "1":
+        raise RuntimeError("ENV=production refuses SEED_DEMO=1")
+    from .crypto import validate_encryption_key
+
+    validate_encryption_key()
+    if db is not None:
+        from .models import User
+        from .auth import verify_password
+
+        for username, default_pw in (
+            ("admin", "Admin123!"),
+            ("handler", "Handler123!"),
+            ("viewer", "Viewer123!"),
+        ):
+            user = db.query(User).filter(User.username == username).first()
+            if user and verify_password(default_pw, user):
+                raise RuntimeError(f"ENV=production refuses default credentials for '{username}'")
+
+
+TRUST_PROXY = os.getenv("TRUST_PROXY", "").lower() in ("1", "true", "yes")
+TRUSTED_PROXY_HOPS = max(1, int(os.getenv("TRUSTED_PROXY_HOPS", "1")))
+RETENTION_DAYS = max(0, int(os.getenv("RETENTION_DAYS", "0")))
+SLA_HIGH_HOURS = max(1, int(os.getenv("SLA_HIGH_HOURS", "2")))
+SLA_MEDIUM_HOURS = max(1, int(os.getenv("SLA_MEDIUM_HOURS", "24")))
+SLA_LOW_HOURS = max(1, int(os.getenv("SLA_LOW_HOURS", "72")))

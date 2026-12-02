@@ -56,7 +56,7 @@ export function RiskBadge({ level, score }: { level?: string | null; score?: num
 }
 
 export function StatusBadge({ status }: { status: string }) {
-  const label = status.replace(/_/g, ' ').toUpperCase();
+  const label = status === 'closed' ? 'SOLVED' : status.replace(/_/g, ' ').toUpperCase();
   return <span className="badge NA">{label}</span>;
 }
 

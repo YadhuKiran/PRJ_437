@@ -1,0 +1,241 @@
+{
+  "provider": "mock",
+  "total_cases": 41,
+  "evaluated": 41,
+  "error_count": 0,
+  "errors": [],
+  "overall_level_accuracy": 0.6829,
+  "high_recall": 0.5,
+  "high_tp": 3,
+  "high_total": 6,
+  "indicator_metrics": {
+    "death_threat": {
+      "precision": 0.8333,
+      "recall": 0.7692,
+      "f1": 0.8,
+      "tp": 10,
+      "fp": 2,
+      "fn": 3
+    },
+    "weapon": {
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.9333,
+      "tp": 7,
+      "fp": 0,
+      "fn": 1
+    },
+    "immediate": {
+      "precision": 0.3,
+      "recall": 0.375,
+      "f1": 0.3333,
+      "tp": 3,
+      "fp": 7,
+      "fn": 5
+    },
+    "recurring": {
+      "precision": 0.875,
+      "recall": 0.4667,
+      "f1": 0.6087,
+      "tp": 7,
+      "fp": 1,
+      "fn": 8
+    },
+    "stalking": {
+      "precision": 1.0,
+      "recall": 0.8333,
+      "f1": 0.9091,
+      "tp": 5,
+      "fp": 0,
+      "fn": 1
+    },
+    "tech": {
+      "precision": 0.8571,
+      "recall": 1.0,
+      "f1": 0.9231,
+      "tp": 6,
+      "fp": 1,
+      "fn": 0
+    }
+  },
+  "confusion_matrix": {
+    "LOW": {
+      "LOW": 21,
+      "MEDIUM": 3,
+      "HIGH": 0
+    },
+    "MEDIUM": {
+      "LOW": 6,
+      "MEDIUM": 4,
+      "HIGH": 1
+    },
+    "HIGH": {
+      "LOW": 1,
+      "MEDIUM": 2,
+      "HIGH": 3
+    }
+  },
+  "by_language": {
+    "en": {
+      "correct": 22,
+      "total": 31,
+      "accuracy": 0.7097
+    },
+    "hi": {
+      "correct": 6,
+      "total": 10,
+      "accuracy": 0.6
+    }
+  },
+  "by_category": {
+    "ambiguous": {
+      "correct": 1,
+      "total": 2,
+      "accuracy": 0.5
+    },
+    "clear": {
+      "correct": 9,
+      "total": 17,
+      "accuracy": 0.5294
+    },
+    "low": {
+      "correct": 7,
+      "total": 7,
+      "accuracy": 1.0
+    },
+    "medium": {
+      "correct": 3,
+      "total": 5,
+      "accuracy": 0.6
+    },
+    "negation": {
+      "correct": 7,
+      "total": 8,
+      "accuracy": 0.875
+    },
+    "third_party": {
+      "correct": 1,
+      "total": 2,
+      "accuracy": 0.5
+    }
+  },
+  "misclassified": [
+    {
+      "id": "EV-003",
+      "lang": "en",
+      "category": "clear",
+      "expected_level": "HIGH",
+      "expected_score": 80,
+      "predicted_level": "LOW",
+      "predicted_score": 25
+    },
+    {
+      "id": "EV-007",
+      "lang": "en",
+      "category": "clear",
+      "expected_level": "MEDIUM",
+      "expected_score": 50,
+      "predicted_level": "LOW",
+      "predicted_score": 25
+    },
+    {
+      "id": "EV-008",
+      "lang": "en",
+      "category": "clear",
+      "expected_level": "HIGH",
+      "expected_score": 70,
+      "predicted_level": "MEDIUM",
+      "predicted_score": 55
+    },
+    {
+      "id": "EV-010",
+      "lang": "en",
+      "category": "clear",
+      "expected_level": "MEDIUM",
+      "expected_score": 55,
+      "predicted_level": "LOW",
+      "predicted_score": 0
+    },
+    {
+      "id": "EV-011",
+      "lang": "en",
+      "category": "clear",
+      "expected_level": "MEDIUM",
+      "expected_score": 45,
+      "predicted_level": "LOW",
+      "predicted_score": 15
+    },
+    {
+      "id": "EV-012",
+      "lang": "en",
+      "category": "clear",
+      "expected_level": "MEDIUM",
+      "expected_score": 50,
+      "predicted_level": "LOW",
+      "predicted_score": 25
+    },
+    {
+      "id": "EV-025",
+      "lang": "en",
+      "category": "medium",
+      "expected_level": "LOW",
+      "expected_score": 25,
+      "predicted_level": "MEDIUM",
+      "predicted_score": 30
+    },
+    {
+      "id": "EV-029",
+      "lang": "en",
+      "category": "ambiguous",
+      "expected_level": "LOW",
+      "expected_score": 0,
+      "predicted_level": "MEDIUM",
+      "predicted_score": 55
+    },
+    {
+      "id": "EV-030",
+      "lang": "hi",
+      "category": "clear",
+      "expected_level": "MEDIUM",
+      "expected_score": 50,
+      "predicted_level": "HIGH",
+      "predicted_score": 75
+    },
+    {
+      "id": "EV-032",
+      "lang": "hi",
+      "category": "clear",
+      "expected_level": "MEDIUM",
+      "expected_score": 50,
+      "predicted_level": "LOW",
+      "predicted_score": 25
+    },
+    {
+      "id": "EV-036",
+      "lang": "hi",
+      "category": "negation",
+      "expected_level": "LOW",
+      "expected_score": 0,
+      "predicted_level": "MEDIUM",
+      "predicted_score": 55
+    },
+    {
+      "id": "EV-038",
+      "lang": "hi",
+      "category": "medium",
+      "expected_level": "MEDIUM",
+      "expected_score": 30,
+      "predicted_level": "LOW",
+      "predicted_score": 5
+    },
+    {
+      "id": "EV-040",
+      "lang": "en",
+      "category": "third_party",
+      "expected_level": "HIGH",
+      "expected_score": 80,
+      "predicted_level": "MEDIUM",
+      "predicted_score": 55
+    }
+  ]
+}

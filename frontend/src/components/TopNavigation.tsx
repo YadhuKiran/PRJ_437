@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { ShieldCheck, Bell, Menu, X, LogOut } from 'lucide-react';
 import type { PublicView, StaffView } from '../types';
+import { LANG_LABELS, t, type Lang } from '../i18n';
 
 type View = PublicView | StaffView;
 
 export default function TopNavigation({
-  mode, view, goPublic, goStaff, logged, urgentCount, onLogout,
+  mode, view, goPublic, goStaff, logged, urgentCount, onLogout, lang, setLang, onDisguise,
 }: {
   mode: 'public' | 'staff';
   view: View;
@@ -14,6 +15,9 @@ export default function TopNavigation({
   logged: boolean;
   urgentCount: number;
   onLogout: () => void;
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  onDisguise: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const username = localStorage.getItem('username') || '';
@@ -25,10 +29,15 @@ export default function TopNavigation({
     else goStaff(v as StaffView);
   }
 
-  const staffLinks: StaffView[] = ['dashboard', 'cases', 'audit', 'security', 'resources'];
+  const isAdmin = localStorage.getItem('role') === 'admin';
+  const staffLinks: StaffView[] = isAdmin
+    ? ['dashboard', 'cases', 'team', 'insights', 'inspector', 'audit', 'security', 'resources']
+    : ['dashboard', 'cases', 'audit', 'security', 'resources'];
   const labels: Record<View, string> = {
-    home: 'Home', report: 'Report', track: 'Track report', resources: 'Resources',
-    dashboard: 'Dashboard', cases: 'Cases', audit: 'Audit logs', security: 'Security & AI',
+    home: t(lang, 'home'), report: t(lang, 'report'), track: t(lang, 'track'),
+    resources: t(lang, 'resources'), privacy: t(lang, 'privacy_terms'),
+    dashboard: 'Dashboard', cases: 'Triage queue', team: 'Team', insights: 'Insights',
+    inspector: 'Data inspector', audit: 'Audit logs', security: 'Security & AI',
   };
 
   return (
@@ -59,6 +68,23 @@ export default function TopNavigation({
         ) : <span />}
 
         <div className="topbar-right">
+          {mode === 'public' && (
+            <>
+              <select
+                aria-label="Language"
+                value={lang}
+                onChange={(e) => setLang(e.target.value as Lang)}
+                style={{ padding: '6px 8px', borderRadius: 8, border: '1px solid var(--line)', fontSize: 13 }}
+              >
+                {(Object.keys(LANG_LABELS) as Lang[]).map((code) => (
+                  <option key={code} value={code}>{LANG_LABELS[code]}</option>
+                ))}
+              </select>
+              <button className="btn ghost" style={{ padding: '6px 10px', fontSize: 13 }} onClick={onDisguise}>
+                {t(lang, 'disguise')}
+              </button>
+            </>
+          )}
           {mode === 'staff' && logged && (
             <button
               className="notif" aria-label={`${urgentCount} high-risk cases need review`}

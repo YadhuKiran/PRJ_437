@@ -11,8 +11,11 @@ function greeting() {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 }
 
-export default function Dashboard({ onOpen, onViewAudit, onUrgent }: {
-  onOpen: (id: number) => void; onViewAudit: () => void; onUrgent: (n: number) => void;
+export default function Dashboard({ onOpen, onOpenQueue, onViewAudit, onUrgent }: {
+  onOpen: (id: number) => void;
+  onOpenQueue?: (tab: 'unassigned' | 'overdue' | 'needs_review' | 'all') => void;
+  onViewAudit: () => void;
+  onUrgent: (n: number) => void;
 }) {
   const [items, setItems] = useState<ReportItem[] | null>(null);
   const [events, setEvents] = useState<AuditEvent[] | null>(null);
@@ -43,14 +46,31 @@ export default function Dashboard({ onOpen, onViewAudit, onUrgent }: {
   const fresh = items.filter((r) => r.status === 'new').length;
   const high = items.filter((r) => r.risk_level === 'HIGH').length;
   const urgent = items.filter((r) => r.risk_level === 'HIGH' && r.status !== 'closed');
+  const unassignedHigh = items.filter((r) => (r.final_level || r.risk_level) === 'HIGH' && !r.assigned_to && r.status !== 'closed').length;
+  const overdueCount = items.filter((r) => r.is_overdue).length;
+  const needsReviewCount = items.filter((r) => r.needs_review).length;
   const dist = (['HIGH', 'MEDIUM', 'LOW'] as const).map((l) => ({
     level: l, n: items.filter((r) => r.risk_level === l).length,
   }));
   const unassessed = items.filter((r) => !r.risk_level).length;
   const priority = [...items].slice(0, 4);
 
+  const canSeeTriageStats = role === 'admin' || role === 'case_handler';
+
   return (
     <div className="fade-in">
+      {role === 'admin' && unassignedHigh > 0 && (
+        <div
+          role="status"
+          style={{
+            marginBottom: 14, padding: '10px 14px', borderRadius: 'var(--r-inner)',
+            background: 'var(--risk-high-bg)', border: '1px solid #fecaca',
+            color: 'var(--risk-high-ink)', fontWeight: 600, fontSize: 14,
+          }}
+        >
+          {unassignedHigh} high-risk case{unassignedHigh === 1 ? ' has' : 's have'} no owner.
+        </div>
+      )}
       <h2 style={{ fontSize: 'var(--fs-section)', color: 'var(--navy-900)' }}>
         {greeting()}, {username || 'Case Handler'}
       </h2>
@@ -58,9 +78,21 @@ export default function Dashboard({ onOpen, onViewAudit, onUrgent }: {
 
       <BentoGrid>
         <StatCard label="Total cases" value={total} sub={`${fresh} new`} />
-        <StatCard label="New cases" value={fresh} sub="Awaiting triage" />
-        <StatCard label="High risk" value={high} sub="AI-assessed HIGH" />
-        <StatCard label="Urgent review" value={urgent.length} sub="High risk, still open" />
+        {canSeeTriageStats ? (
+          <>
+            <div role="button" tabIndex={0} className="span-3 clickable" onClick={() => onOpenQueue?.('unassigned')} onKeyDown={(e) => { if (e.key === 'Enter') onOpenQueue?.('unassigned'); }} style={{ display: 'contents' }}>
+              <StatCard label="Unassigned HIGH" value={unassignedHigh} sub="Open queue" />
+            </div>
+            <div role="button" tabIndex={0} className="span-3 clickable" onClick={() => onOpenQueue?.('overdue')} onKeyDown={(e) => { if (e.key === 'Enter') onOpenQueue?.('overdue'); }} style={{ display: 'contents' }}>
+              <StatCard label="Overdue" value={overdueCount} sub="Open overdue" />
+            </div>
+            <div role="button" tabIndex={0} className="span-3 clickable" onClick={() => onOpenQueue?.('needs_review')} onKeyDown={(e) => { if (e.key === 'Enter') onOpenQueue?.('needs_review'); }} style={{ display: 'contents' }}>
+              <StatCard label="Needs review" value={needsReviewCount} sub={`${urgent.length} open HIGH`} />
+            </div>
+          </>
+        ) : (
+          <StatCard label="High risk" value={high} sub={`${urgent.length} open`} />
+        )}
 
         <BentoCard span="span-7" label="Priority cases">
           <Eyebrow>Priority Cases</Eyebrow>

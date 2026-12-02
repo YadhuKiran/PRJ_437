@@ -1,77 +1,211 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api';
-import { BentoGrid, EmptyState, SkeletonGrid, ErrorCard } from '../components/ui';
-import CaseCard from '../components/CaseCard';
+import { EmptyState, SkeletonGrid, ErrorCard, RiskBadge, StatusBadge } from '../components/ui';
 import type { ReportItem } from '../types';
 
-type Filter = 'ALL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNASSESSED';
+type QueueTab = 'unassigned' | 'me' | 'needs_review' | 'overdue' | 'follow_up_due' | 'all';
 
-export default function Cases({ onOpen }: { onOpen: (id: number) => void }) {
+function slaInfo(r: ReportItem): { label: string; cls: 'ok' | 'soon' | 'overdue' } {
+  if (r.status === 'closed' || r.first_response_at) return { label: 'Responded', cls: 'ok' };
+  if (r.is_overdue) return { label: 'Overdue', cls: 'overdue' };
+  if (!r.sla_due_at) return { label: '—', cls: 'ok' };
+  const diffMs = new Date(r.sla_due_at + (r.sla_due_at.endsWith('Z') ? '' : 'Z')).getTime() - Date.now();
+  if (diffMs <= 0) return { label: 'Overdue', cls: 'overdue' };
+  const hrs = Math.floor(diffMs / 3600000);
+  const mins = Math.floor((diffMs % 3600000) / 60000);
+  const label = hrs > 0 ? `${hrs}h ${mins}m left` : `${mins}m left`;
+  return { label, cls: diffMs < 3600000 ? 'soon' : 'ok' };
+}
+
+export default function Cases({
+  onOpen,
+  initialTab = 'all',
+}: {
+  onOpen: (id: number) => void;
+  initialTab?: QueueTab;
+}) {
+  const [tab, setTab] = useState<QueueTab>(initialTab);
+  useEffect(() => { setTab(initialTab); setPage(1); }, [initialTab]);
+  const [statusFilter, setStatusFilter] = useState('');
+  const [levelFilter, setLevelFilter] = useState('');
   const [items, setItems] = useState<ReportItem[] | null>(null);
   const [error, setError] = useState('');
-  const [filter, setFilter] = useState<Filter>('ALL');
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [total, setTotal] = useState(0);
-  const PAGE_SIZE = 12;
+  const PAGE_SIZE = 15;
+  const role = localStorage.getItem('role');
+  const canClaim = role === 'admin' || role === 'case_handler';
+
+  async function claimAndOpen(e: React.MouseEvent, id: number) {
+    e.stopPropagation();
+    try {
+      await api(`/api/reports/${id}/claim`, { method: 'POST' });
+      onOpen(id);
+    } catch {
+      onOpen(id);
+    }
+  }
 
   useEffect(() => {
     let alive = true;
     setItems(null);
-    api(`/api/reports?page=${page}&page_size=${PAGE_SIZE}`)
+    const params = new URLSearchParams({ page: String(page), page_size: String(PAGE_SIZE) });
+    if (tab === 'unassigned') params.set('assigned', 'unassigned');
+    else if (tab === 'me') params.set('assigned', 'me');
+    else if (tab === 'needs_review') params.set('needs_review', 'true');
+    else if (tab === 'overdue') params.set('overdue', 'true');
+    else if (tab === 'follow_up_due') params.set('follow_up_due', 'true');
+    if (statusFilter) params.set('status', statusFilter);
+    if (levelFilter) params.set('level', levelFilter);
+
+    api(`/api/reports?${params.toString()}`)
       .then((r) => {
         if (!alive) return;
         const list: ReportItem[] = Array.isArray(r) ? r : (r.items || []);
-        if (alive) {
-          setItems(list);
-          setTotal(Array.isArray(r) ? list.length : (r.total ?? list.length));
-          setPages(Array.isArray(r) ? 1 : (r.pages ?? 1));
-        }
+        setItems(list);
+        setTotal(Array.isArray(r) ? list.length : (r.total ?? list.length));
+        setPages(Array.isArray(r) ? 1 : (r.pages ?? 1));
       })
-      .catch(() => { if (alive) setError('Unable to load cases. Please try again.'); });
+      .catch(() => { if (alive) setError('Unable to load triage queue. Please try again.'); });
     return () => { alive = false; };
-  }, [page]);
+  }, [tab, statusFilter, levelFilter, page]);
 
-  const shown = useMemo(() => {
-    if (!items) return [];
-    if (filter === 'ALL') return items;
-    if (filter === 'UNASSESSED') return items.filter((r) => !r.risk_level);
-    return items.filter((r) => r.risk_level === filter);
-  }, [items, filter]);
+  function selectTab(next: QueueTab) {
+    setTab(next);
+    setPage(1);
+  }
 
-  if (error) return <ErrorCard title="Unable to load cases." body={error} onRetry={() => window.location.reload()} />;
-  if (!items) return <SkeletonGrid spans={['span-12', 'span-12', 'span-12']} />;
+  if (error) return <ErrorCard title="Unable to load triage queue." body={error} onRetry={() => window.location.reload()} />;
 
-  const counts: Record<Filter, number> = {
-    ALL: items.length,
-    HIGH: items.filter((r) => r.risk_level === 'HIGH').length,
-    MEDIUM: items.filter((r) => r.risk_level === 'MEDIUM').length,
-    LOW: items.filter((r) => r.risk_level === 'LOW').length,
-    UNASSESSED: items.filter((r) => !r.risk_level).length,
-  };
+  const tabs: { id: QueueTab; label: string }[] = [
+    { id: 'unassigned', label: 'Unassigned' },
+    { id: 'me', label: 'Mine' },
+    { id: 'needs_review', label: 'Needs review' },
+    { id: 'overdue', label: 'Overdue' },
+    { id: 'follow_up_due', label: 'Follow-ups due' },
+    { id: 'all', label: 'All' },
+  ];
 
   return (
     <div className="fade-in">
-      <h2 style={{ fontSize: 'var(--fs-section)', color: 'var(--navy-900)' }}>Cases</h2>
-      <p className="card-sub">{total} case{total === 1 ? '' : 's'} · sorted by AI risk, highest first.</p>
-      <div className="filter-row" role="group" aria-label="Filter cases by risk">
-        {(Object.keys(counts) as Filter[]).map((f) => (
+      <h2 style={{ fontSize: 'var(--fs-section)', color: 'var(--navy-900)' }}>Triage Queue</h2>
+      <p className="card-sub">{total} case{total === 1 ? '' : 's'} · sorted by risk score, highest first.</p>
+
+      <div className="tab-bar" role="tablist" aria-label="Triage queue views">
+        {tabs.map((t) => (
           <button
-            key={f} className="chip" aria-pressed={filter === f} onClick={() => setFilter(f)}
+            key={t.id}
+            role="tab"
+            aria-selected={tab === t.id}
+            className="tab-btn"
+            onClick={() => selectTab(t.id)}
           >
-            {f === 'UNASSESSED' ? 'Not assessed' : f.charAt(0) + f.slice(1).toLowerCase()} · {counts[f]}
+            {t.label}
           </button>
         ))}
       </div>
-      <BentoGrid>
-        {shown.length === 0 ? (
-          <div className="card span-12">
-            <EmptyState title="No cases here" body="No cases match this filter right now." />
-          </div>
-        ) : (
-          shown.map((r) => <CaseCard key={r.id} report={r} onOpen={onOpen} />)
-        )}
-      </BentoGrid>
+
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
+        <label className="sr-only" htmlFor="tq-status">Filter by status</label>
+        <select
+          id="tq-status"
+          value={statusFilter}
+          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+          style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid var(--line)' }}
+        >
+          <option value="">All statuses</option>
+          <option value="new">New</option>
+          <option value="under_review">Under review</option>
+          <option value="closed">Solved</option>
+        </select>
+
+        <label className="sr-only" htmlFor="tq-level">Filter by risk band</label>
+        <select
+          id="tq-level"
+          value={levelFilter}
+          onChange={(e) => { setLevelFilter(e.target.value); setPage(1); }}
+          style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid var(--line)' }}
+        >
+          <option value="">All risk bands</option>
+          <option value="HIGH">HIGH</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="LOW">LOW</option>
+        </select>
+      </div>
+
+      {!items ? (
+        <SkeletonGrid spans={['span-12', 'span-12']} />
+      ) : items.length === 0 ? (
+        <div className="card">
+          <EmptyState title="No cases in this queue" body="Try another tab or clear the filters." />
+        </div>
+      ) : (
+        <div className="triage-wrap">
+          <table className="triage-table">
+            <thead>
+              <tr>
+                <th>Case ID</th>
+                <th>Risk</th>
+                <th>Jev Urgency</th>
+                <th>Suggested Pathway</th>
+                <th>Owner</th>
+                <th>SLA</th>
+                <th>Review</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((r) => {
+                const sla = slaInfo(r);
+                return (
+                  <tr
+                    key={r.id}
+                    tabIndex={0}
+                    onClick={() => onOpen(r.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onOpen(r.id);
+                      }
+                    }}
+                  >
+                    <td>
+                      <strong>{r.case_id}</strong>
+                      {r.reporter_updated && (
+                        <div><span className="sla-chip soon" style={{ marginTop: 4 }}>Updated by reporter</span></div>
+                      )}
+                    </td>
+                    <td><RiskBadge level={r.final_level || r.risk_level} score={r.risk_score} /></td>
+                    <td style={{ textTransform: 'capitalize' }}>{r.jev_urgency || '—'}</td>
+                    <td style={{ textTransform: 'capitalize' }}>{r.jev_pathway || '—'}</td>
+                    <td>
+                      {r.assigned_to ? r.assigned_to : (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                          <span className="card-sub">Unassigned</span>
+                          {canClaim && (
+                            <button
+                              className="chip"
+                              style={{ padding: '2px 8px', fontSize: 12 }}
+                              onClick={(e) => claimAndOpen(e, r.id)}
+                            >
+                              Claim
+                            </button>
+                          )}
+                        </span>
+                      )}
+                    </td>
+                    <td><span className={`sla-chip ${sla.cls}`}>{sla.label}</span></td>
+                    <td>{r.needs_review ? <span className="sla-chip soon">Needs review</span> : '—'}</td>
+                    <td><StatusBadge status={r.status} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       {pages > 1 && (
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 16 }}>
           <button className="btn ghost" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>

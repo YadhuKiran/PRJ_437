@@ -4,10 +4,10 @@ import { api } from '../api';
 import { BentoGrid, BentoCard, Eyebrow } from '../components/ui';
 
 const CARDS = [
-  { icon: PhoneCall, title: 'Emergency Help', body: 'In immediate danger? Call your local emergency number now (e.g. 911 / 112).', action: { label: 'Call 911', href: 'tel:911' } },
-  { icon: LifeBuoy, title: 'Helplines', body: 'National DV Hotline (US): 1-800-799-7233 — confidential, 24/7.', action: null },
+  { icon: PhoneCall, title: 'Emergency (India)', body: 'In immediate danger? Call 112 (Emergency) or 1091 (Women Police Helpline) 24/7.', action: { label: 'Call 112', href: 'tel:112' } },
+  { icon: LifeBuoy, title: 'Women Helpline', body: '181 (India 24/7 toll-free) · NCW: 7827-170-170 / 011-26942369.', action: { label: 'Call 181', href: 'tel:181' } },
   { icon: Users, title: 'NGO Support', body: 'Local shelters and advocacy groups can help with safety planning and housing.', action: null },
-  { icon: Scale, title: 'Legal Support', body: 'Free legal aid clinics can explain protection orders and your rights.', action: null },
+  { icon: Scale, title: 'Legal Support', body: 'Free legal aid clinics (NALSA / DLSA) can explain protection orders and your rights.', action: null },
   { icon: HeartHandshake, title: 'Counselling', body: 'Trauma-informed counsellors provide confidential emotional support.', action: null },
 ];
 

@@ -36,13 +36,12 @@ p { margin: 0 0 var(--s-3); }
 /* ---------- layout ---------- */
 .page { max-width: var(--max); margin: 0 auto; padding: 0 var(--s-5) var(--s-10); }
 .fade-in { animation: fadeUp var(--t-med); }
-@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* ---------- header ---------- */
 .topbar {
   position: sticky; top: 0; z-index: 50;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px);
+  background: #ffffff;
   border-bottom: 1px solid var(--line);
 }
 .topbar-inner {
@@ -101,7 +100,8 @@ p { margin: 0 0 var(--s-3); }
 .card-title { font-size: var(--fs-card-title); font-weight: 700; }
 .card-sub { color: var(--ink-soft); font-size: var(--fs-meta); }
 .meta { color: var(--ink-faint); font-size: var(--fs-meta); }
-.stat-num { font-size: 38px; font-weight: 800; letter-spacing: -0.02em; color: var(--navy-900); line-height: 1.1; }
+.stat-num { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; color: var(--navy-900); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.score-big, .triage-table td, .prob-row { font-variant-numeric: tabular-nums; }
 .card.navy .stat-num { color: #fff; }
 .stat-delta { font-size: var(--fs-meta); color: var(--ink-soft); }
 
@@ -118,6 +118,66 @@ p { margin: 0 0 var(--s-3); }
 .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .status-line { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-meta); color: var(--ink-soft); }
 .status-line .ok { width: 8px; height: 8px; border-radius: 50%; background: var(--risk-low-ink); flex: none; }
+
+/* ---------- Phase 4: Triage Queue, Tabs, SLA Chips, Toasts ---------- */
+.tab-bar {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--line); margin: 14px 0 16px; padding-bottom: 8px;
+}
+.tab-btn {
+  border: 1px solid transparent; background: none; cursor: pointer; font: inherit;
+  font-size: var(--fs-meta); font-weight: 600; color: var(--ink-soft);
+  padding: 7px 14px; border-radius: var(--r-pill);
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.tab-btn:hover { background: var(--blue-soft); color: var(--navy-900); }
+.tab-btn[aria-selected='true'] { background: var(--navy-900); color: #fff; }
+
+.triage-wrap {
+  overflow-x: auto; background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r-card); box-shadow: var(--shadow);
+}
+.triage-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.triage-table thead th {
+  position: sticky; top: 0; background: #f8fafc; z-index: 2;
+  text-align: left; padding: 11px 14px; font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint);
+  border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+.triage-table tbody tr {
+  border-bottom: 1px solid var(--line); cursor: pointer;
+  transition: background var(--t-fast);
+}
+.triage-table tbody tr:hover, .triage-table tbody tr:focus-visible { background: #f1f5f9; }
+.triage-table td { padding: 11px 14px; vertical-align: middle; }
+
+.sla-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px;
+  border-radius: var(--r-pill); font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.sla-chip.ok { background: var(--risk-low-bg); color: var(--risk-low-ink); }
+.sla-chip.soon { background: var(--risk-med-bg); color: var(--risk-med-ink); }
+.sla-chip.overdue { background: var(--risk-high-bg); color: var(--risk-high-ink); }
+
+.prob-row { display: grid; grid-template-columns: 1fr 120px 52px; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.prob-track { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.16); overflow: hidden; }
+@keyframes probGrow { from { width: 0; } }
+.prob-fill { height: 100%; border-radius: 99px; background: #93c5fd; animation: probGrow 200ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 90;
+  background: var(--navy-900); color: #fff; padding: 12px 18px;
+  border-radius: var(--r-btn); box-shadow: var(--shadow-hover);
+  font-size: 14px; font-weight: 600;
+}
 
 /* ---------- buttons / inputs ---------- */
 .btn {

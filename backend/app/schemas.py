@@ -25,7 +25,16 @@ class TokenOut(BaseModel):
 class ReportCreate(BaseModel):
     reporter_type: str = "victim"
     contact: Optional[str] = ""
+    safe_to_call: bool = False
+    safe_to_text: bool = False
+    safe_to_email: bool = False
+    best_time: Optional[str] = ""
     location: Optional[str] = ""
+    loc_city: Optional[str] = ""
+    loc_lat_coarse: Optional[float] = None
+    loc_lon_coarse: Optional[float] = None
+    loc_kind: Optional[str] = ""
+    loc_precise: Optional[str] = ""
     incident_date: Optional[str] = ""
     description: str = Field(min_length=10)
 

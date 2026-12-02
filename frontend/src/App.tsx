@@ -5,23 +5,35 @@ import Landing from './pages/Landing';
 import ReportWizard from './pages/ReportWizard';
 import TrackReport from './pages/TrackReport';
 import Resources from './pages/Resources';
+import PrivacyTerms from './pages/PrivacyTerms';
+import DisguiseLanding from './pages/DisguiseLanding';
 import StaffLogin from './pages/StaffLogin';
 import Dashboard from './pages/Dashboard';
 import Cases from './pages/Cases';
 import CaseDetails from './pages/CaseDetails';
 import AuditLog from './pages/AuditLog';
 import Security from './pages/Security';
+import TeamWorkload from './pages/TeamWorkload';
+import Insights from './pages/Insights';
+import DataInspector from './pages/DataInspector';
 import { BentoGrid, BentoCard } from './components/ui';
 import type { PublicView, StaffView } from './types';
+import { t, type Lang } from './i18n';
 
 export default function App() {
   const [mode, setMode] = useState<'public' | 'staff'>('public');
   const [publicView, setPublicView] = useState<PublicView>('home');
   const [staffView, setStaffView] = useState<StaffView>('dashboard');
   const [submittedCase, setSubmittedCase] = useState('');
+  const [submittedPassphrase, setSubmittedPassphrase] = useState('');
   const [openId, setOpenId] = useState<number | null>(null);
+  const [queueTab, setQueueTab] = useState<'unassigned' | 'me' | 'needs_review' | 'overdue' | 'all'>('all');
   const [logged, setLogged] = useState(!!localStorage.getItem('token'));
   const [urgent, setUrgent] = useState(0);
+  const [lang, setLang] = useState<Lang>('en');
+  const [disguised, setDisguised] = useState(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('disguise') === '1',
+  );
 
   function goPublic(v: PublicView) {
     setMode('public');
@@ -36,10 +48,15 @@ export default function App() {
   }
   function logout() {
     localStorage.clear();
+    sessionStorage.clear();
     setLogged(false);
     setOpenId(null);
     setMode('public');
     setPublicView('home');
+  }
+
+  if (disguised) {
+    return <DisguiseLanding onExitDisguise={() => setDisguised(false)} />;
   }
 
   return (
@@ -52,6 +69,9 @@ export default function App() {
         logged={logged}
         urgentCount={urgent}
         onLogout={logout}
+        lang={lang}
+        setLang={setLang}
+        onDisguise={() => setDisguised(true)}
       />
 
       {/* Staff entry point — visible from the public side without exposing the workspace */}
@@ -65,6 +85,22 @@ export default function App() {
 
       <main id="main" className="page">
         {mode === 'public' && (
+          <div
+            role="note"
+            style={{
+              background: 'var(--card-warm)',
+              border: '1px solid var(--line)',
+              borderRadius: 'var(--r-inner)',
+              padding: '10px 14px',
+              marginBottom: 16,
+              fontSize: 14,
+              color: 'var(--navy-900)',
+            }}
+          >
+            <strong>{t(lang, 'not_emergency')}</strong> {t(lang, 'emergency_detail')}
+          </div>
+        )}
+        {mode === 'public' && (
           <div key={publicView} className="fade-in">
             {publicView === 'home' && <Landing go={goPublic} />}
             {publicView === 'report' && (
@@ -72,19 +108,23 @@ export default function App() {
                 <BentoGrid>
                   <BentoCard span="span-12" label="Report submitted">
                     <h2>Your report is submitted.</h2>
-                    <p><strong>Your Case ID: {submittedCase}</strong> — keep it somewhere safe to track your report.</p>
+                    <p><strong>Your Case ID: {submittedCase}</strong></p>
+                    {submittedPassphrase && (
+                      <p><strong>Tracking passphrase: {submittedPassphrase}</strong> — keep both somewhere safe to track or withdraw your report.</p>
+                    )}
                     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                       <button className="btn" onClick={() => goPublic('track')}>Track my report</button>
-                      <button className="btn secondary" onClick={() => { setSubmittedCase(''); }}>Submit another</button>
+                      <button className="btn secondary" onClick={() => { setSubmittedCase(''); setSubmittedPassphrase(''); }}>Submit another</button>
                     </div>
                   </BentoCard>
                 </BentoGrid>
               ) : (
-                <ReportWizard onDone={(c) => { setSubmittedCase(c); window.scrollTo({ top: 0 }); }} />
+                <ReportWizard onDone={(c, pp) => { setSubmittedCase(c); setSubmittedPassphrase(pp || ''); window.scrollTo({ top: 0 }); }} />
               )
             )}
-            {publicView === 'track' && <TrackReport initialCaseId={submittedCase} />}
+            {publicView === 'track' && <TrackReport initialCaseId={submittedCase} initialPassphrase={submittedPassphrase} />}
             {publicView === 'resources' && <Resources />}
+            {publicView === 'privacy' && <PrivacyTerms />}
           </div>
         )}
 
@@ -104,17 +144,30 @@ export default function App() {
         {mode === 'staff' && logged && openId == null && (
           <div key={staffView} className="fade-in" style={{ marginTop: 16 }}>
             {staffView === 'dashboard' && (
-              <Dashboard onOpen={setOpenId} onViewAudit={() => setStaffView('audit')} onUrgent={setUrgent} />
+              <Dashboard
+                onOpen={setOpenId}
+                onOpenQueue={(tab) => { setQueueTab(tab); setStaffView('cases'); }}
+                onViewAudit={() => setStaffView('audit')}
+                onUrgent={setUrgent}
+              />
             )}
-            {staffView === 'cases' && <Cases onOpen={setOpenId} />}
+            {staffView === 'cases' && <Cases onOpen={setOpenId} initialTab={queueTab} />}
+            {staffView === 'team' && <TeamWorkload />}
+            {staffView === 'insights' && (
+              <Insights onOpenQueue={(tab) => { setQueueTab(tab); setStaffView('cases'); }} />
+            )}
+            {staffView === 'inspector' && <DataInspector />}
             {staffView === 'audit' && <AuditLog />}
-            {staffView === 'security' && <Security />}
+            {staffView === 'security' && <Security onOpenTeam={() => setStaffView('team')} />}
             {staffView === 'resources' && <Resources />}
           </div>
         )}
 
-        <footer className="foot">
+        <footer className="foot" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
           <span>SafeReport · Secure reporting &amp; AI-assisted prioritization · All staff access is audit-logged</span>
+          <button className="btn ghost" style={{ padding: '4px 8px', fontSize: 13 }} onClick={() => goPublic('privacy')}>
+            {t(lang, 'privacy_terms')}
+          </button>
         </footer>
       </main>
 

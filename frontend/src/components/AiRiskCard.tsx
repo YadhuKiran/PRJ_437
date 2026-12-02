@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Sparkles, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Activity, ShieldAlert } from 'lucide-react';
 import { api } from '../api';
 import { BentoCard, Eyebrow, ScoreBar } from './ui';
 import type { Analysis } from '../types';
@@ -69,7 +69,7 @@ export default function AiRiskCard({ reportId }: { reportId: number }) {
         <Eyebrow>AI Risk Assessment</Eyebrow>
         <p className="card-sub">No analysis generated for this case yet.</p>
         {canAct
-          ? <button className="btn" onClick={generate}><Sparkles size={16} aria-hidden="true" /> Generate AI Analysis</button>
+          ? <button className="btn" onClick={generate}><Activity size={16} strokeWidth={1.5} aria-hidden="true" /> Generate decision support</button>
           : <p className="card-sub">Ask a case handler to generate it.</p>}
         {msg && <p className="error-text" role="alert">{msg}</p>}
       </BentoCard>
@@ -118,6 +118,22 @@ export default function AiRiskCard({ reportId }: { reportId: number }) {
         {(a.reasons || []).length === 0 && <li>No strong risk indicators detected.</li>}
       </ul>
 
+      <p className="card-sub" style={{ color: '#b9c6dc' }}>
+        Source:{' '}
+        <strong>
+          {a.jev_source === 'live'
+            ? `Jev live (${a.jev_model || 'jev-latest'})`
+            : a.jev_source === 'unavailable'
+              ? 'Unavailable'
+              : 'Local rules (offline estimate)'}
+        </strong>
+        {a.pii_redacted !== false ? ' · PII redacted before analysis' : ''}
+      </p>
+      {a.attention_flag && (
+        <p role="note" style={{ background: 'rgba(245, 158, 11, 0.2)', borderRadius: 10, padding: '8px 12px', fontSize: 13 }}>
+          Staff attention suggested (high danger / strangulation signal).
+        </p>
+      )}
       <p className="card-sub" style={{ color: '#b9c6dc' }}>
         Decision-support tool · Human review required. The AI never makes the final decision.
       </p>

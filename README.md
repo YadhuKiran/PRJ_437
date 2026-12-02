@@ -30,11 +30,11 @@ npm run dev   # http://localhost:5173 (API at http://localhost:8000)
 ```
 
 ## Demo flow (50% target = public victim flow, steps 1–2)
-1. Public home → **Report an Incident** → 4-step wizard (Incident → Details → Contact → Review) → note the Case ID.
-2. **Track Existing Report** → enter the Case ID → status timeline (status only, no case details).
-3. **Staff sign in** → `handler` / `Handler123!` → Dashboard (stats, priority cases, risk distribution, activity, security).
-4. Open the demo case ("He hit me yesterday and threatened to kill me…") → **Generate AI Analysis** → **85/100 HIGH** with detected indicators and reasons.
-5. Save a human override (e.g. MEDIUM + reason) → stored with staff ID + timestamp, audit-logged; view it under **Audit logs** as `admin`.
+1. Public home → **Report an Incident** → 4-step wizard (Incident → Details → Contact + safe-contact prefs → Review + consent) → note the **Case ID** and **3-word passphrase**.
+2. **Track Existing Report** → enter Case ID + passphrase → status timeline, generic assignment state, **"What happens next"**, and **secure message thread** (plus Withdraw).
+3. **Staff sign in** → `handler` / `Handler123!` → Dashboard (Unassigned HIGH, Overdue SLA, Needs review deep-links) → **Triage Queue** → **Claim case**.
+4. Open the case workspace (`Overview` | `Decision support` | `Timeline` | `Notes` | `Referrals` | `Messages`) → **Generate decision support** → deterministic **85/100 HIGH** + Jev 12-question assessment (honest `Local rules (offline estimate)` or `Jev live (<model>)` label, PII redacted).
+5. Save a human override, add encrypted notes/referrals/reporter messages, close with a mandatory `closed_reason`, and view **Team & Workload** / **Insights** / **Audit logs** as `admin`.
 
 ## Deploy on Replit (demo)
 One service serves API + built frontend (`run_replit.sh`, `.replit`). Boot takes seconds: no build at startup (`frontend/dist` is committed), pip install is skipped when cached, `/` returns 200 immediately for health checks.
@@ -49,6 +49,10 @@ One service serves API + built frontend (`run_replit.sh`, `.replit`). Boot takes
    | `JEV_AGENT_KEY` | empty | Free mirror key from `jev-agent.com/api-access` (`jv_live_...`) — same contract |
    | `JEV_API_URL` | auto | Explicit host override (else auto-selected from key prefix) |
    | `JEV_MODEL` | `jev-latest` | Pin e.g. `jev-1.13.0` in production |
+   | `JEV_MIN_CONFIDENCE` | `0.6` | Minimum Jev confidence before `needs_review=true` |
+   | `SLA_HIGH_HOURS` | `2` | High-risk SLA target hours |
+   | `SLA_MEDIUM_HOURS` | `24` | Medium-risk / unanalyzed SLA target hours |
+   | `SLA_LOW_HOURS` | `72` | Low-risk SLA target hours |
    | `JWT_SECRET` | ephemeral per boot | Auto-generated if unset; set your own for stable logins |
    | `DATABASE_URL` | SQLite file | Point at Postgres for a persistent review DB |
 
@@ -83,7 +87,8 @@ Staff can check wiring at **Security & AI** (GET `/api/ai/status`) and prove the
 - `PATCH /api/reports/{id}/status` (handler forward `new` → `under_review` → `closed`; admin can reopen)
 - `POST /api/auth/login` · `POST /api/auth/change-password` (authenticated) · `GET /api/audit` (admin)
 - `POST /api/reports/{id}/ai-analysis` (case_handler, admin) · `GET` same (viewer included) · `POST /api/reports/{id}/override-risk` (case_handler, admin)
-- `GET /api/ai/status` (staff — provider wiring, never leaks keys) · `POST /api/ai/verify` (handler/admin — live Jev check, no DB writes)
+- `GET /api/ai/status` (staff — provider wiring, `privacy_mode`, never leaks keys) · `POST /api/ai/verify` (handler/admin — live Jev check, no DB writes)
+- `GET /api/admin/workload` (admin — per-handler open/overdue/needs-review/response mins/30d closed + unassigned cases) · `GET /api/admin/insights` (admin — aggregate metrics) · `GET /api/admin/export.csv` (admin — aggregate CSV, audit-logged)
 
 ## Risk engine (deterministic, backend-calculated)
 Death threat +30 · Weapon +25 · Immediate danger +25 · Repeated pattern +15 · Stalking +10 · Tech monitoring +5 (max 100). LOW 0–29, MEDIUM 30–59, HIGH 60–100.
@@ -94,3 +99,34 @@ Death threat +30 · Weapon +25 · Immediate danger +25 · Repeated pattern +15 �
 - All AI output validated with Pydantic; AI failure never blocks report submission (fallback rule-based analysis, else `UNAVAILABLE`).
 - No API key hardcoded; `LLM_API_KEY` / `JEV_API_KEY` come from env (Replit Secrets) only.
 - Login/track errors use single calm messages that never reveal whether a username or Case ID exists.
+
+## Phase 8A: Case Actions, Consent Gate, Info Requests & Reporter Self-Service
+
+### New Tables
+- `case_tasks`: Pathway playbook & custom next-step tasks (`todo | done | skipped`, `due_at`). Auto-populated on first decision-support run from `backend/app/playbooks.py` for Jev's `support_pathway` (fallback `general`).
+- `consent_records`: Reporter consent records per scope (`police | shelter | legal | medical | other`, `granted | declined | not_asked`, encrypted `note`).
+- `info_requests`: Staff requests for specific missing fields (`location`, `incident_date`, `contact`, `safe_channels`, `details`) with encrypted `message` and `open | answered | cancelled` status.
+- `report_revisions`: Encrypted old/new value snapshots + `changed_fields` names when a reporter updates their report.
+- `reports.follow_up_at`, `reports.reporter_updated`, `risk_assessments.stale`: Follow-up scheduling, reporter-update badge, and stale-analysis indicator.
+
+### New Endpoints
+- `GET/POST /api/reports/{id}/tasks`, `PATCH /api/reports/{id}/tasks/{tid}`, `PATCH /api/reports/{id}/follow-up` (owner/admin).
+- `GET/POST /api/reports/{id}/consents` (owner/admin); `POST /api/reports/{id}/referrals` blocks `police` referrals (`409`) unless `police` consent is `granted` or `imminent_danger_override=true` with a reason (>= 10 chars).
+- `GET/POST /api/reports/{id}/info-requests`, `PATCH /api/reports/{id}/info-requests/{req_id}` (owner/admin; creating posts a staff message and sets `first_response_at`).
+- `GET /api/reports/{id}/revisions` (owner/admin).
+- `GET/PATCH /api/reports/by-case/{case_id}/details?passphrase=` (reporter self-service; auto-answers matching open info requests, sets `reporter_updated=true` and `risk_assessments.stale=true`, returns `409` if closed).
+- `GET /api/reports?follow_up_due=true` queue filter.
+
+## Phase 8B: Structured Extraction, Consented Location & Postgres Readiness
+- **Local Extractor (`backend/app/ai/extractor.py`, `report_fields`)**: Deterministic local extraction (dates incl. relative & Hindi/Hinglish `kal`/`parso`, city/locality via `india_cities.json`, address, weapon with negation handling, relationship, children, injuries, contact) runs locally BEFORE PII redaction; only redacted text is sent to Jev.
+- **Jev Choices**: Added `incident_recency` and `perpetrator_relationship` Choice questions (with offline estimates).
+- **Field Review Endpoints**: `GET /api/reports/{id}/fields`, `PATCH /api/reports/{id}/fields/{fid}`, `POST /api/reports/{id}/re-extract` (owner/admin).
+- **Consented Location**: Wizard Step 2 offers gazetteer autocomplete and optional `"Use my current area"` (coarse 2-decimal coords + offline nearest-city mapping) plus opt-in `"Share my exact location"` (`loc_precise` encrypted; revealed only via `POST /api/reports/{id}/reveal-precise-location` with `precise_location_viewed` audit).
+- **Postgres Readiness**: Added `backend/scripts/db_check.py`, `docs/DATABASE.md`, `backend-postgres` job in `.github/workflows/ci.yml`, and `db_backend` / `encryption_enabled` on `/api/health`.
+
+## Phase 8C: Auto-Assignment, Team Seed & Live Database Inspector
+- **Auto-Assignment (`backend/app/assignment.py`)**: Pure `pick_assignee(candidates)` assigns new reports to eligible on-duty `case_handler`s by fewest open cases -> most solved (`closed`) -> least recently assigned -> lowest ID, with PostgreSQL `SELECT ... FOR UPDATE` row locking and metadata-only `auto_assigned` events.
+- **Admin Controls**: `GET /api/admin/assignment-preview`, `POST /api/admin/auto-assign-unassigned`, `PATCH /api/admin/staff/{id}/availability`; Team & Workload UI shows `"Next case goes to"` and on-duty toggles. `"closed"` renders as `"Solved"` in staff UI.
+- **Team & Case Seed (`backend/app/seed_team.py`)**: `DEMO_STAFF_PASSWORD=... python -m app.seed_team [--reset]` creates 18 handlers and ~180 realistic cases (3–8 open, 2–7 solved, deliberate open-count ties) through the real encryption/analysis pipeline (refused in `ENV=production`).
+- **Live Database Inspector (`backend/app/routers/db_inspector.py`, `DataInspector.tsx`)**: Admin-only read-only inspector (`GET /api/admin/db/tables`, `/table/{name}`, `/activity`) with masked hash/salt columns (`[hidden]`), ciphertext previews, non-prod `"Decrypt for demo"`, and 3s metadata-only live activity feed.
+- **Cloud Setup**: `backend/scripts/setup_db.py` (enforces `sslmode=require` on remote Postgres) and `docs/DEMO_DB.md` (8 Neon/Supabase SQL queries).

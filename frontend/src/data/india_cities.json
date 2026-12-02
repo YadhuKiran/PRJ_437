@@ -1,0 +1,2862 @@
+[
+  {
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "lat": 19.076,
+    "lon": 72.8777,
+    "localities": [
+      "Andheri",
+      "Bandra",
+      "Dadar",
+      "Borivali",
+      "Kurla",
+      "Thane",
+      "Powai",
+      "Colaba",
+      "Malad",
+      "Goregaon"
+    ]
+  },
+  {
+    "city": "Delhi",
+    "state": "Delhi",
+    "lat": 28.6139,
+    "lon": 77.209,
+    "localities": [
+      "Rohini",
+      "Dwarka",
+      "Saket",
+      "Lajpat Nagar",
+      "Karol Bagh",
+      "Janakpuri",
+      "Pitampura",
+      "Vasant Kunj",
+      "Connaught Place",
+      "Shahdara"
+    ]
+  },
+  {
+    "city": "New Delhi",
+    "state": "Delhi",
+    "lat": 28.6139,
+    "lon": 77.209,
+    "localities": [
+      "Chanakyapuri",
+      "Connaught Place",
+      "Sarojini Nagar",
+      "Hauz Khas"
+    ]
+  },
+  {
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "lat": 12.9716,
+    "lon": 77.5946,
+    "localities": [
+      "Whitefield",
+      "Koramangala",
+      "Indiranagar",
+      "Jayanagar",
+      "Electronic City",
+      "Yelahanka",
+      "HSR Layout",
+      "Marathahalli",
+      "Malleshwaram",
+      "Hebbal"
+    ]
+  },
+  {
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "lat": 17.385,
+    "lon": 78.4867,
+    "localities": [
+      "Banjara Hills",
+      "Madhapur",
+      "Gachibowli",
+      "Secunderabad",
+      "Kukatpally",
+      "Ameerpet",
+      "Jubilee Hills",
+      "LB Nagar"
+    ]
+  },
+  {
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "lat": 13.0827,
+    "lon": 80.2707,
+    "localities": [
+      "T Nagar",
+      "Adyar",
+      "Velachery",
+      "Anna Nagar",
+      "Tambaram",
+      "Mylapore",
+      "Porur",
+      "Guindy"
+    ]
+  },
+  {
+    "city": "Kolkata",
+    "state": "West Bengal",
+    "lat": 22.5726,
+    "lon": 88.3639,
+    "localities": [
+      "Salt Lake",
+      "Howrah",
+      "Park Street",
+      "Ballygunge",
+      "Jadavpur",
+      "New Town",
+      "Behala",
+      "Dum Dum"
+    ]
+  },
+  {
+    "city": "Pune",
+    "state": "Maharashtra",
+    "lat": 18.5204,
+    "lon": 73.8567,
+    "localities": [
+      "Kothrud",
+      "Hinjewadi",
+      "Wakad",
+      "Viman Nagar",
+      "Koregaon Park",
+      "Baner",
+      "Hadapsar",
+      "Shivajinagar"
+    ]
+  },
+  {
+    "city": "Ahmedabad",
+    "state": "Gujarat",
+    "lat": 23.0225,
+    "lon": 72.5714,
+    "localities": [
+      "Navrangpura",
+      "Satellite",
+      "Bopal",
+      "Maninagar",
+      "Vastrapur",
+      "SG Highway"
+    ]
+  },
+  {
+    "city": "Jaipur",
+    "state": "Rajasthan",
+    "lat": 26.9124,
+    "lon": 75.7873,
+    "localities": [
+      "Malviya Nagar",
+      "Vaishali Nagar",
+      "Mansarovar",
+      "C Scheme",
+      "Raja Park"
+    ]
+  },
+  {
+    "city": "Surat",
+    "state": "Gujarat",
+    "lat": 21.1702,
+    "lon": 72.8311,
+    "localities": [
+      "Adajan",
+      "Vesu",
+      "Katargam",
+      "Varachha"
+    ]
+  },
+  {
+    "city": "Lucknow",
+    "state": "Uttar Pradesh",
+    "lat": 26.8467,
+    "lon": 80.9462,
+    "localities": [
+      "Gomti Nagar",
+      "Hazratganj",
+      "Aliganj",
+      "Indira Nagar",
+      "Alambagh"
+    ]
+  },
+  {
+    "city": "Kanpur",
+    "state": "Uttar Pradesh",
+    "lat": 26.4499,
+    "lon": 80.3319,
+    "localities": [
+      "Swaroop Nagar",
+      "Kakadeo",
+      "Kidwai Nagar"
+    ]
+  },
+  {
+    "city": "Nagpur",
+    "state": "Maharashtra",
+    "lat": 21.1458,
+    "lon": 79.0882,
+    "localities": [
+      "Dharampeth",
+      "Sitabuldi",
+      "Civil Lines"
+    ]
+  },
+  {
+    "city": "Indore",
+    "state": "Madhya Pradesh",
+    "lat": 22.7196,
+    "lon": 75.8577,
+    "localities": [
+      "Vijay Nagar",
+      "Palasia",
+      "Bhawarkua"
+    ]
+  },
+  {
+    "city": "Thane",
+    "state": "Maharashtra",
+    "lat": 19.2183,
+    "lon": 72.9781,
+    "localities": [
+      "Ghodbunder",
+      "Majiwada",
+      "Vartak Nagar"
+    ]
+  },
+  {
+    "city": "Bhopal",
+    "state": "Madhya Pradesh",
+    "lat": 23.2599,
+    "lon": 77.4126,
+    "localities": [
+      "Arera Colony",
+      "MP Nagar",
+      "Kolar Road"
+    ]
+  },
+  {
+    "city": "Visakhapatnam",
+    "state": "Andhra Pradesh",
+    "lat": 17.6868,
+    "lon": 83.2185,
+    "localities": [
+      "MVP Colony",
+      "Gajuwaka",
+      "Madhurawada"
+    ]
+  },
+  {
+    "city": "Patna",
+    "state": "Bihar",
+    "lat": 25.5941,
+    "lon": 85.1376,
+    "localities": [
+      "Kankarbagh",
+      "Boring Road",
+      "Rajendra Nagar"
+    ]
+  },
+  {
+    "city": "Vadodara",
+    "state": "Gujarat",
+    "lat": 22.3072,
+    "lon": 73.1812,
+    "localities": [
+      "Alkapuri",
+      "Gotri",
+      "Manjalpur"
+    ]
+  },
+  {
+    "city": "Ghaziabad",
+    "state": "Uttar Pradesh",
+    "lat": 28.6692,
+    "lon": 77.4538,
+    "localities": [
+      "Indirapuram",
+      "Vaishali",
+      "Raj Nagar"
+    ]
+  },
+  {
+    "city": "Ludhiana",
+    "state": "Punjab",
+    "lat": 30.901,
+    "lon": 75.8573,
+    "localities": [
+      "Sarabha Nagar",
+      "Model Town"
+    ]
+  },
+  {
+    "city": "Agra",
+    "state": "Uttar Pradesh",
+    "lat": 27.1767,
+    "lon": 78.0081,
+    "localities": [
+      "Tajganj",
+      "Kamla Nagar",
+      "Sikandra"
+    ]
+  },
+  {
+    "city": "Nashik",
+    "state": "Maharashtra",
+    "lat": 19.9975,
+    "lon": 73.7898,
+    "localities": [
+      "College Road",
+      "Gangapur Road"
+    ]
+  },
+  {
+    "city": "Faridabad",
+    "state": "Haryana",
+    "lat": 28.4089,
+    "lon": 77.3178,
+    "localities": [
+      "Sector 15",
+      "NIT",
+      "Ballabgarh"
+    ]
+  },
+  {
+    "city": "Meerut",
+    "state": "Uttar Pradesh",
+    "lat": 28.9845,
+    "lon": 77.7064,
+    "localities": [
+      "Shastri Nagar",
+      "Pallavpuram"
+    ]
+  },
+  {
+    "city": "Rajkot",
+    "state": "Gujarat",
+    "lat": 22.3039,
+    "lon": 70.8022,
+    "localities": [
+      "Kalawad Road",
+      "University Road"
+    ]
+  },
+  {
+    "city": "Varanasi",
+    "state": "Uttar Pradesh",
+    "lat": 25.3176,
+    "lon": 82.9739,
+    "localities": [
+      "Lanka",
+      "Sigra",
+      "Bhelupur"
+    ]
+  },
+  {
+    "city": "Srinagar",
+    "state": "Jammu and Kashmir",
+    "lat": 34.0837,
+    "lon": 74.7973,
+    "localities": [
+      "Lal Chowk",
+      "Rajbagh"
+    ]
+  },
+  {
+    "city": "Aurangabad",
+    "state": "Maharashtra",
+    "lat": 19.8762,
+    "lon": 75.3433,
+    "localities": [
+      "CIDCO",
+      "Jalna Road"
+    ]
+  },
+  {
+    "city": "Dhanbad",
+    "state": "Jharkhand",
+    "lat": 23.7957,
+    "lon": 86.4304,
+    "localities": [
+      "Bank More",
+      "Hirapur"
+    ]
+  },
+  {
+    "city": "Amritsar",
+    "state": "Punjab",
+    "lat": 31.634,
+    "lon": 74.8723,
+    "localities": [
+      "Ranjit Avenue",
+      "Model Town"
+    ]
+  },
+  {
+    "city": "Navi Mumbai",
+    "state": "Maharashtra",
+    "lat": 19.033,
+    "lon": 73.0297,
+    "localities": [
+      "Vashi",
+      "Nerul",
+      "Kharghar",
+      "Panvel"
+    ]
+  },
+  {
+    "city": "Prayagraj",
+    "state": "Uttar Pradesh",
+    "lat": 25.4358,
+    "lon": 81.8463,
+    "localities": [
+      "Civil Lines",
+      "George Town"
+    ]
+  },
+  {
+    "city": "Ranchi",
+    "state": "Jharkhand",
+    "lat": 23.3441,
+    "lon": 85.3096,
+    "localities": [
+      "Lalpur",
+      "Doranda",
+      "Kanke"
+    ]
+  },
+  {
+    "city": "Howrah",
+    "state": "West Bengal",
+    "lat": 22.5958,
+    "lon": 88.2636,
+    "localities": [
+      "Shibpur",
+      "Liluah"
+    ]
+  },
+  {
+    "city": "Coimbatore",
+    "state": "Tamil Nadu",
+    "lat": 11.0168,
+    "lon": 76.9558,
+    "localities": [
+      "RS Puram",
+      "Peelamedu",
+      "Gandhipuram"
+    ]
+  },
+  {
+    "city": "Jabalpur",
+    "state": "Madhya Pradesh",
+    "lat": 23.1815,
+    "lon": 79.9864,
+    "localities": [
+      "Napier Town",
+      "Wright Town"
+    ]
+  },
+  {
+    "city": "Gwalior",
+    "state": "Madhya Pradesh",
+    "lat": 26.2183,
+    "lon": 78.1828,
+    "localities": [
+      "Lashkar",
+      "City Centre"
+    ]
+  },
+  {
+    "city": "Vijayawada",
+    "state": "Andhra Pradesh",
+    "lat": 16.5062,
+    "lon": 80.648,
+    "localities": [
+      "Benz Circle",
+      "Patamata"
+    ]
+  },
+  {
+    "city": "Jodhpur",
+    "state": "Rajasthan",
+    "lat": 26.2389,
+    "lon": 73.0243,
+    "localities": [
+      "Sardarpura",
+      "Shastri Nagar"
+    ]
+  },
+  {
+    "city": "Madurai",
+    "state": "Tamil Nadu",
+    "lat": 9.9252,
+    "lon": 78.1198,
+    "localities": [
+      "Anna Nagar",
+      "KK Nagar"
+    ]
+  },
+  {
+    "city": "Raipur",
+    "state": "Chhattisgarh",
+    "lat": 21.2514,
+    "lon": 81.6296,
+    "localities": [
+      "Shankar Nagar",
+      "Civil Lines"
+    ]
+  },
+  {
+    "city": "Kota",
+    "state": "Rajasthan",
+    "lat": 25.2138,
+    "lon": 75.8648,
+    "localities": [
+      "Talwandi",
+      "Vigyan Nagar"
+    ]
+  },
+  {
+    "city": "Chandigarh",
+    "state": "Chandigarh",
+    "lat": 30.7333,
+    "lon": 76.7794,
+    "localities": [
+      "Sector 17",
+      "Sector 22",
+      "Sector 35",
+      "Manimajra"
+    ]
+  },
+  {
+    "city": "Guwahati",
+    "state": "Assam",
+    "lat": 26.1445,
+    "lon": 91.7362,
+    "localities": [
+      "Dispur",
+      "Beltola",
+      "Ganeshguri"
+    ]
+  },
+  {
+    "city": "Solapur",
+    "state": "Maharashtra",
+    "lat": 17.6599,
+    "lon": 75.9064,
+    "localities": []
+  },
+  {
+    "city": "Hubballi",
+    "state": "Karnataka",
+    "lat": 15.3647,
+    "lon": 75.124,
+    "localities": [
+      "Vidyanagar"
+    ]
+  },
+  {
+    "city": "Mysuru",
+    "state": "Karnataka",
+    "lat": 12.2958,
+    "lon": 76.6394,
+    "localities": [
+      "Vijayanagar",
+      "Gokulam",
+      "Kuvempunagar"
+    ]
+  },
+  {
+    "city": "Tiruchirappalli",
+    "state": "Tamil Nadu",
+    "lat": 10.7905,
+    "lon": 78.7047,
+    "localities": [
+      "Thillai Nagar"
+    ]
+  },
+  {
+    "city": "Bareilly",
+    "state": "Uttar Pradesh",
+    "lat": 28.367,
+    "lon": 79.4304,
+    "localities": []
+  },
+  {
+    "city": "Aligarh",
+    "state": "Uttar Pradesh",
+    "lat": 27.8974,
+    "lon": 78.088,
+    "localities": []
+  },
+  {
+    "city": "Tiruppur",
+    "state": "Tamil Nadu",
+    "lat": 11.1085,
+    "lon": 77.3411,
+    "localities": []
+  },
+  {
+    "city": "Gurugram",
+    "state": "Haryana",
+    "lat": 28.4595,
+    "lon": 77.0266,
+    "localities": [
+      "DLF Phase 1",
+      "Sector 14",
+      "Sohna Road",
+      "Cyber City"
+    ]
+  },
+  {
+    "city": "Moradabad",
+    "state": "Uttar Pradesh",
+    "lat": 28.8386,
+    "lon": 78.7733,
+    "localities": []
+  },
+  {
+    "city": "Jalandhar",
+    "state": "Punjab",
+    "lat": 31.326,
+    "lon": 75.5762,
+    "localities": []
+  },
+  {
+    "city": "Bhubaneswar",
+    "state": "Odisha",
+    "lat": 20.2961,
+    "lon": 85.8245,
+    "localities": [
+      "Saheed Nagar",
+      "Patia",
+      "Khandagiri"
+    ]
+  },
+  {
+    "city": "Salem",
+    "state": "Tamil Nadu",
+    "lat": 11.6643,
+    "lon": 78.146,
+    "localities": []
+  },
+  {
+    "city": "Warangal",
+    "state": "Telangana",
+    "lat": 17.9689,
+    "lon": 79.5941,
+    "localities": []
+  },
+  {
+    "city": "Guntur",
+    "state": "Andhra Pradesh",
+    "lat": 16.3067,
+    "lon": 80.4365,
+    "localities": []
+  },
+  {
+    "city": "Bhiwandi",
+    "state": "Maharashtra",
+    "lat": 19.2813,
+    "lon": 73.0483,
+    "localities": []
+  },
+  {
+    "city": "Saharanpur",
+    "state": "Uttar Pradesh",
+    "lat": 29.968,
+    "lon": 77.5552,
+    "localities": []
+  },
+  {
+    "city": "Gorakhpur",
+    "state": "Uttar Pradesh",
+    "lat": 26.7606,
+    "lon": 83.3732,
+    "localities": []
+  },
+  {
+    "city": "Bikaner",
+    "state": "Rajasthan",
+    "lat": 28.0229,
+    "lon": 73.3119,
+    "localities": []
+  },
+  {
+    "city": "Amravati",
+    "state": "Maharashtra",
+    "lat": 20.9374,
+    "lon": 77.7796,
+    "localities": []
+  },
+  {
+    "city": "Noida",
+    "state": "Uttar Pradesh",
+    "lat": 28.5355,
+    "lon": 77.391,
+    "localities": [
+      "Sector 18",
+      "Sector 62",
+      "Sector 15",
+      "Greater Noida"
+    ]
+  },
+  {
+    "city": "Jamshedpur",
+    "state": "Jharkhand",
+    "lat": 22.8046,
+    "lon": 86.2029,
+    "localities": [
+      "Bistupur",
+      "Sakchi"
+    ]
+  },
+  {
+    "city": "Bhilai",
+    "state": "Chhattisgarh",
+    "lat": 21.1938,
+    "lon": 81.3509,
+    "localities": []
+  },
+  {
+    "city": "Cuttack",
+    "state": "Odisha",
+    "lat": 20.4625,
+    "lon": 85.883,
+    "localities": []
+  },
+  {
+    "city": "Firozabad",
+    "state": "Uttar Pradesh",
+    "lat": 27.1591,
+    "lon": 78.3957,
+    "localities": []
+  },
+  {
+    "city": "Kochi",
+    "state": "Kerala",
+    "lat": 9.9312,
+    "lon": 76.2673,
+    "localities": [
+      "Edappally",
+      "Kakkanad",
+      "Fort Kochi",
+      "Ernakulam"
+    ]
+  },
+  {
+    "city": "Thiruvananthapuram",
+    "state": "Kerala",
+    "lat": 8.5241,
+    "lon": 76.9366,
+    "localities": [
+      "Kazhakootam",
+      "Kowdiar",
+      "Technopark"
+    ]
+  },
+  {
+    "city": "Kozhikode",
+    "state": "Kerala",
+    "lat": 11.2588,
+    "lon": 75.7804,
+    "localities": []
+  },
+  {
+    "city": "Thrissur",
+    "state": "Kerala",
+    "lat": 10.5276,
+    "lon": 76.2144,
+    "localities": []
+  },
+  {
+    "city": "Kollam",
+    "state": "Kerala",
+    "lat": 8.8932,
+    "lon": 76.6141,
+    "localities": []
+  },
+  {
+    "city": "Kannur",
+    "state": "Kerala",
+    "lat": 11.8745,
+    "lon": 75.3704,
+    "localities": []
+  },
+  {
+    "city": "Nellore",
+    "state": "Andhra Pradesh",
+    "lat": 14.4426,
+    "lon": 79.9865,
+    "localities": []
+  },
+  {
+    "city": "Bhavnagar",
+    "state": "Gujarat",
+    "lat": 21.7645,
+    "lon": 72.1519,
+    "localities": []
+  },
+  {
+    "city": "Dehradun",
+    "state": "Uttarakhand",
+    "lat": 30.3165,
+    "lon": 78.0322,
+    "localities": [
+      "Rajpur Road",
+      "Prem Nagar"
+    ]
+  },
+  {
+    "city": "Durgapur",
+    "state": "West Bengal",
+    "lat": 23.5204,
+    "lon": 87.3119,
+    "localities": []
+  },
+  {
+    "city": "Asansol",
+    "state": "West Bengal",
+    "lat": 23.6739,
+    "lon": 86.9524,
+    "localities": []
+  },
+  {
+    "city": "Rourkela",
+    "state": "Odisha",
+    "lat": 22.2604,
+    "lon": 84.8536,
+    "localities": []
+  },
+  {
+    "city": "Nanded",
+    "state": "Maharashtra",
+    "lat": 19.1383,
+    "lon": 77.321,
+    "localities": []
+  },
+  {
+    "city": "Kolhapur",
+    "state": "Maharashtra",
+    "lat": 16.705,
+    "lon": 74.2433,
+    "localities": []
+  },
+  {
+    "city": "Ajmer",
+    "state": "Rajasthan",
+    "lat": 26.4499,
+    "lon": 74.6399,
+    "localities": []
+  },
+  {
+    "city": "Akola",
+    "state": "Maharashtra",
+    "lat": 20.7002,
+    "lon": 77.0082,
+    "localities": []
+  },
+  {
+    "city": "Kalaburagi",
+    "state": "Karnataka",
+    "lat": 17.3297,
+    "lon": 76.8343,
+    "localities": []
+  },
+  {
+    "city": "Jamnagar",
+    "state": "Gujarat",
+    "lat": 22.4707,
+    "lon": 70.0577,
+    "localities": []
+  },
+  {
+    "city": "Ujjain",
+    "state": "Madhya Pradesh",
+    "lat": 23.1765,
+    "lon": 75.7885,
+    "localities": []
+  },
+  {
+    "city": "Loni",
+    "state": "Uttar Pradesh",
+    "lat": 28.7515,
+    "lon": 77.2886,
+    "localities": []
+  },
+  {
+    "city": "Siliguri",
+    "state": "West Bengal",
+    "lat": 26.7271,
+    "lon": 88.3953,
+    "localities": []
+  },
+  {
+    "city": "Jhansi",
+    "state": "Uttar Pradesh",
+    "lat": 25.4484,
+    "lon": 78.5685,
+    "localities": []
+  },
+  {
+    "city": "Ulhasnagar",
+    "state": "Maharashtra",
+    "lat": 19.2215,
+    "lon": 73.1645,
+    "localities": []
+  },
+  {
+    "city": "Jammu",
+    "state": "Jammu and Kashmir",
+    "lat": 32.7266,
+    "lon": 74.857,
+    "localities": []
+  },
+  {
+    "city": "Sangli",
+    "state": "Maharashtra",
+    "lat": 16.8524,
+    "lon": 74.5815,
+    "localities": []
+  },
+  {
+    "city": "Mangaluru",
+    "state": "Karnataka",
+    "lat": 12.9141,
+    "lon": 74.856,
+    "localities": []
+  },
+  {
+    "city": "Erode",
+    "state": "Tamil Nadu",
+    "lat": 11.341,
+    "lon": 77.7172,
+    "localities": []
+  },
+  {
+    "city": "Belagavi",
+    "state": "Karnataka",
+    "lat": 15.8497,
+    "lon": 74.4977,
+    "localities": []
+  },
+  {
+    "city": "Ambattur",
+    "state": "Tamil Nadu",
+    "lat": 13.1143,
+    "lon": 80.1548,
+    "localities": []
+  },
+  {
+    "city": "Tirunelveli",
+    "state": "Tamil Nadu",
+    "lat": 8.7139,
+    "lon": 77.7567,
+    "localities": []
+  },
+  {
+    "city": "Malegaon",
+    "state": "Maharashtra",
+    "lat": 20.5579,
+    "lon": 74.5089,
+    "localities": []
+  },
+  {
+    "city": "Gaya",
+    "state": "Bihar",
+    "lat": 24.7914,
+    "lon": 85.0002,
+    "localities": []
+  },
+  {
+    "city": "Jalgaon",
+    "state": "Maharashtra",
+    "lat": 21.0077,
+    "lon": 75.5626,
+    "localities": []
+  },
+  {
+    "city": "Udaipur",
+    "state": "Rajasthan",
+    "lat": 24.5854,
+    "lon": 73.7125,
+    "localities": []
+  },
+  {
+    "city": "Maheshtala",
+    "state": "West Bengal",
+    "lat": 22.5093,
+    "lon": 88.2482,
+    "localities": []
+  },
+  {
+    "city": "Tirupati",
+    "state": "Andhra Pradesh",
+    "lat": 13.6288,
+    "lon": 79.4192,
+    "localities": []
+  },
+  {
+    "city": "Davanagere",
+    "state": "Karnataka",
+    "lat": 14.4644,
+    "lon": 75.9218,
+    "localities": []
+  },
+  {
+    "city": "Ballari",
+    "state": "Karnataka",
+    "lat": 15.1394,
+    "lon": 76.9214,
+    "localities": []
+  },
+  {
+    "city": "Kurnool",
+    "state": "Andhra Pradesh",
+    "lat": 15.8281,
+    "lon": 78.0373,
+    "localities": []
+  },
+  {
+    "city": "Rajahmundry",
+    "state": "Andhra Pradesh",
+    "lat": 17.0005,
+    "lon": 81.804,
+    "localities": []
+  },
+  {
+    "city": "Bokaro",
+    "state": "Jharkhand",
+    "lat": 23.6693,
+    "lon": 86.1511,
+    "localities": []
+  },
+  {
+    "city": "South Dumdum",
+    "state": "West Bengal",
+    "lat": 22.61,
+    "lon": 88.4,
+    "localities": []
+  },
+  {
+    "city": "Bhagalpur",
+    "state": "Bihar",
+    "lat": 25.2425,
+    "lon": 86.9842,
+    "localities": []
+  },
+  {
+    "city": "Muzaffarpur",
+    "state": "Bihar",
+    "lat": 26.1209,
+    "lon": 85.3647,
+    "localities": []
+  },
+  {
+    "city": "Darbhanga",
+    "state": "Bihar",
+    "lat": 26.1542,
+    "lon": 85.8918,
+    "localities": []
+  },
+  {
+    "city": "Purnia",
+    "state": "Bihar",
+    "lat": 25.7771,
+    "lon": 87.4753,
+    "localities": []
+  },
+  {
+    "city": "Arrah",
+    "state": "Bihar",
+    "lat": 25.556,
+    "lon": 84.6603,
+    "localities": []
+  },
+  {
+    "city": "Begusarai",
+    "state": "Bihar",
+    "lat": 25.4182,
+    "lon": 86.1272,
+    "localities": []
+  },
+  {
+    "city": "Katihar",
+    "state": "Bihar",
+    "lat": 25.5393,
+    "lon": 87.5678,
+    "localities": []
+  },
+  {
+    "city": "Munger",
+    "state": "Bihar",
+    "lat": 25.3708,
+    "lon": 86.4734,
+    "localities": []
+  },
+  {
+    "city": "Chhapra",
+    "state": "Bihar",
+    "lat": 25.781,
+    "lon": 84.7274,
+    "localities": []
+  },
+  {
+    "city": "Bilaspur",
+    "state": "Chhattisgarh",
+    "lat": 22.0797,
+    "lon": 82.1409,
+    "localities": []
+  },
+  {
+    "city": "Korba",
+    "state": "Chhattisgarh",
+    "lat": 22.3595,
+    "lon": 82.7501,
+    "localities": []
+  },
+  {
+    "city": "Durg",
+    "state": "Chhattisgarh",
+    "lat": 21.1904,
+    "lon": 81.2849,
+    "localities": []
+  },
+  {
+    "city": "Jagdalpur",
+    "state": "Chhattisgarh",
+    "lat": 19.0748,
+    "lon": 82.0086,
+    "localities": []
+  },
+  {
+    "city": "Ambikapur",
+    "state": "Chhattisgarh",
+    "lat": 23.1186,
+    "lon": 83.1954,
+    "localities": []
+  },
+  {
+    "city": "Raigarh",
+    "state": "Chhattisgarh",
+    "lat": 21.8974,
+    "lon": 83.395,
+    "localities": []
+  },
+  {
+    "city": "Panaji",
+    "state": "Goa",
+    "lat": 15.4909,
+    "lon": 73.8278,
+    "localities": []
+  },
+  {
+    "city": "Margao",
+    "state": "Goa",
+    "lat": 15.2832,
+    "lon": 73.9862,
+    "localities": []
+  },
+  {
+    "city": "Vasco da Gama",
+    "state": "Goa",
+    "lat": 15.3982,
+    "lon": 73.8113,
+    "localities": []
+  },
+  {
+    "city": "Gandhinagar",
+    "state": "Gujarat",
+    "lat": 23.2156,
+    "lon": 72.6369,
+    "localities": []
+  },
+  {
+    "city": "Junagadh",
+    "state": "Gujarat",
+    "lat": 21.5222,
+    "lon": 70.4579,
+    "localities": []
+  },
+  {
+    "city": "Gandhidham",
+    "state": "Gujarat",
+    "lat": 23.0753,
+    "lon": 70.1337,
+    "localities": []
+  },
+  {
+    "city": "Nadiad",
+    "state": "Gujarat",
+    "lat": 22.6916,
+    "lon": 72.8634,
+    "localities": []
+  },
+  {
+    "city": "Morbi",
+    "state": "Gujarat",
+    "lat": 22.8173,
+    "lon": 70.8377,
+    "localities": []
+  },
+  {
+    "city": "Mehsana",
+    "state": "Gujarat",
+    "lat": 23.588,
+    "lon": 72.3693,
+    "localities": []
+  },
+  {
+    "city": "Bharuch",
+    "state": "Gujarat",
+    "lat": 21.7051,
+    "lon": 72.9959,
+    "localities": []
+  },
+  {
+    "city": "Vapi",
+    "state": "Gujarat",
+    "lat": 20.3893,
+    "lon": 72.9106,
+    "localities": []
+  },
+  {
+    "city": "Navsari",
+    "state": "Gujarat",
+    "lat": 20.9467,
+    "lon": 72.952,
+    "localities": []
+  },
+  {
+    "city": "Anand",
+    "state": "Gujarat",
+    "lat": 22.5645,
+    "lon": 72.9289,
+    "localities": []
+  },
+  {
+    "city": "Porbandar",
+    "state": "Gujarat",
+    "lat": 21.6417,
+    "lon": 69.6293,
+    "localities": []
+  },
+  {
+    "city": "Ambala",
+    "state": "Haryana",
+    "lat": 30.3782,
+    "lon": 76.7767,
+    "localities": []
+  },
+  {
+    "city": "Panipat",
+    "state": "Haryana",
+    "lat": 29.3909,
+    "lon": 76.9635,
+    "localities": []
+  },
+  {
+    "city": "Karnal",
+    "state": "Haryana",
+    "lat": 29.6857,
+    "lon": 76.9905,
+    "localities": []
+  },
+  {
+    "city": "Hisar",
+    "state": "Haryana",
+    "lat": 29.1492,
+    "lon": 75.7217,
+    "localities": []
+  },
+  {
+    "city": "Rohtak",
+    "state": "Haryana",
+    "lat": 28.8955,
+    "lon": 76.6066,
+    "localities": []
+  },
+  {
+    "city": "Sonipat",
+    "state": "Haryana",
+    "lat": 28.9931,
+    "lon": 77.0151,
+    "localities": []
+  },
+  {
+    "city": "Panchkula",
+    "state": "Haryana",
+    "lat": 30.6942,
+    "lon": 76.8606,
+    "localities": []
+  },
+  {
+    "city": "Yamunanagar",
+    "state": "Haryana",
+    "lat": 30.129,
+    "lon": 77.2674,
+    "localities": []
+  },
+  {
+    "city": "Bhiwani",
+    "state": "Haryana",
+    "lat": 28.7975,
+    "lon": 76.1322,
+    "localities": []
+  },
+  {
+    "city": "Sirsa",
+    "state": "Haryana",
+    "lat": 29.5321,
+    "lon": 75.0318,
+    "localities": []
+  },
+  {
+    "city": "Rewari",
+    "state": "Haryana",
+    "lat": 28.192,
+    "lon": 76.6191,
+    "localities": []
+  },
+  {
+    "city": "Shimla",
+    "state": "Himachal Pradesh",
+    "lat": 31.1048,
+    "lon": 77.1734,
+    "localities": []
+  },
+  {
+    "city": "Dharamshala",
+    "state": "Himachal Pradesh",
+    "lat": 32.219,
+    "lon": 76.3234,
+    "localities": []
+  },
+  {
+    "city": "Solan",
+    "state": "Himachal Pradesh",
+    "lat": 30.9045,
+    "lon": 77.0967,
+    "localities": []
+  },
+  {
+    "city": "Mandi",
+    "state": "Himachal Pradesh",
+    "lat": 31.7087,
+    "lon": 76.932,
+    "localities": []
+  },
+  {
+    "city": "Kullu",
+    "state": "Himachal Pradesh",
+    "lat": 31.9579,
+    "lon": 77.1095,
+    "localities": []
+  },
+  {
+    "city": "Deoghar",
+    "state": "Jharkhand",
+    "lat": 24.4852,
+    "lon": 86.6948,
+    "localities": []
+  },
+  {
+    "city": "Hazaribagh",
+    "state": "Jharkhand",
+    "lat": 23.9925,
+    "lon": 85.3637,
+    "localities": []
+  },
+  {
+    "city": "Giridih",
+    "state": "Jharkhand",
+    "lat": 24.1912,
+    "lon": 86.2997,
+    "localities": []
+  },
+  {
+    "city": "Dumka",
+    "state": "Jharkhand",
+    "lat": 24.2685,
+    "lon": 87.2485,
+    "localities": []
+  },
+  {
+    "city": "Shivamogga",
+    "state": "Karnataka",
+    "lat": 13.9299,
+    "lon": 75.5681,
+    "localities": []
+  },
+  {
+    "city": "Tumakuru",
+    "state": "Karnataka",
+    "lat": 13.3379,
+    "lon": 77.1173,
+    "localities": []
+  },
+  {
+    "city": "Udupi",
+    "state": "Karnataka",
+    "lat": 13.3409,
+    "lon": 74.7421,
+    "localities": []
+  },
+  {
+    "city": "Vijayapura",
+    "state": "Karnataka",
+    "lat": 16.8302,
+    "lon": 75.71,
+    "localities": []
+  },
+  {
+    "city": "Raichur",
+    "state": "Karnataka",
+    "lat": 16.212,
+    "lon": 77.3439,
+    "localities": []
+  },
+  {
+    "city": "Bidar",
+    "state": "Karnataka",
+    "lat": 17.9104,
+    "lon": 77.5199,
+    "localities": []
+  },
+  {
+    "city": "Hassan",
+    "state": "Karnataka",
+    "lat": 13.0033,
+    "lon": 76.1004,
+    "localities": []
+  },
+  {
+    "city": "Mandya",
+    "state": "Karnataka",
+    "lat": 12.5218,
+    "lon": 76.8951,
+    "localities": []
+  },
+  {
+    "city": "Chikkamagaluru",
+    "state": "Karnataka",
+    "lat": 13.3161,
+    "lon": 75.772,
+    "localities": []
+  },
+  {
+    "city": "Kolar",
+    "state": "Karnataka",
+    "lat": 13.1362,
+    "lon": 78.1291,
+    "localities": []
+  },
+  {
+    "city": "Alappuzha",
+    "state": "Kerala",
+    "lat": 9.4981,
+    "lon": 76.3388,
+    "localities": []
+  },
+  {
+    "city": "Palakkad",
+    "state": "Kerala",
+    "lat": 10.7867,
+    "lon": 76.6548,
+    "localities": []
+  },
+  {
+    "city": "Malappuram",
+    "state": "Kerala",
+    "lat": 11.051,
+    "lon": 76.0711,
+    "localities": []
+  },
+  {
+    "city": "Kottayam",
+    "state": "Kerala",
+    "lat": 9.5916,
+    "lon": 76.5222,
+    "localities": []
+  },
+  {
+    "city": "Pathanamthitta",
+    "state": "Kerala",
+    "lat": 9.2648,
+    "lon": 76.787,
+    "localities": []
+  },
+  {
+    "city": "Idukki",
+    "state": "Kerala",
+    "lat": 9.9189,
+    "lon": 77.1025,
+    "localities": []
+  },
+  {
+    "city": "Kasaragod",
+    "state": "Kerala",
+    "lat": 12.4996,
+    "lon": 74.9869,
+    "localities": []
+  },
+  {
+    "city": "Rewa",
+    "state": "Madhya Pradesh",
+    "lat": 24.5362,
+    "lon": 81.3037,
+    "localities": []
+  },
+  {
+    "city": "Satna",
+    "state": "Madhya Pradesh",
+    "lat": 24.6005,
+    "lon": 80.8322,
+    "localities": []
+  },
+  {
+    "city": "Sagar",
+    "state": "Madhya Pradesh",
+    "lat": 23.8388,
+    "lon": 78.7378,
+    "localities": []
+  },
+  {
+    "city": "Dewas",
+    "state": "Madhya Pradesh",
+    "lat": 22.9676,
+    "lon": 76.0534,
+    "localities": []
+  },
+  {
+    "city": "Ratlam",
+    "state": "Madhya Pradesh",
+    "lat": 23.3315,
+    "lon": 75.0367,
+    "localities": []
+  },
+  {
+    "city": "Katni",
+    "state": "Madhya Pradesh",
+    "lat": 23.8343,
+    "lon": 80.3894,
+    "localities": []
+  },
+  {
+    "city": "Singrauli",
+    "state": "Madhya Pradesh",
+    "lat": 24.1992,
+    "lon": 82.6754,
+    "localities": []
+  },
+  {
+    "city": "Burhanpur",
+    "state": "Madhya Pradesh",
+    "lat": 21.3104,
+    "lon": 76.2292,
+    "localities": []
+  },
+  {
+    "city": "Khandwa",
+    "state": "Madhya Pradesh",
+    "lat": 21.8257,
+    "lon": 76.3526,
+    "localities": []
+  },
+  {
+    "city": "Chhindwara",
+    "state": "Madhya Pradesh",
+    "lat": 22.0574,
+    "lon": 78.9382,
+    "localities": []
+  },
+  {
+    "city": "Ahmednagar",
+    "state": "Maharashtra",
+    "lat": 19.0948,
+    "lon": 74.748,
+    "localities": []
+  },
+  {
+    "city": "Latur",
+    "state": "Maharashtra",
+    "lat": 18.4088,
+    "lon": 76.5604,
+    "localities": []
+  },
+  {
+    "city": "Dhule",
+    "state": "Maharashtra",
+    "lat": 20.9042,
+    "lon": 74.7749,
+    "localities": []
+  },
+  {
+    "city": "Chandrapur",
+    "state": "Maharashtra",
+    "lat": 19.9615,
+    "lon": 79.2961,
+    "localities": []
+  },
+  {
+    "city": "Parbhani",
+    "state": "Maharashtra",
+    "lat": 19.2608,
+    "lon": 76.7748,
+    "localities": []
+  },
+  {
+    "city": "Jalna",
+    "state": "Maharashtra",
+    "lat": 19.8347,
+    "lon": 75.8816,
+    "localities": []
+  },
+  {
+    "city": "Satara",
+    "state": "Maharashtra",
+    "lat": 17.6805,
+    "lon": 74.0183,
+    "localities": []
+  },
+  {
+    "city": "Ratnagiri",
+    "state": "Maharashtra",
+    "lat": 16.9902,
+    "lon": 73.312,
+    "localities": []
+  },
+  {
+    "city": "Yavatmal",
+    "state": "Maharashtra",
+    "lat": 20.3899,
+    "lon": 78.1307,
+    "localities": []
+  },
+  {
+    "city": "Wardha",
+    "state": "Maharashtra",
+    "lat": 20.7453,
+    "lon": 78.6022,
+    "localities": []
+  },
+  {
+    "city": "Imphal",
+    "state": "Manipur",
+    "lat": 24.817,
+    "lon": 93.9368,
+    "localities": []
+  },
+  {
+    "city": "Shillong",
+    "state": "Meghalaya",
+    "lat": 25.5788,
+    "lon": 91.8933,
+    "localities": []
+  },
+  {
+    "city": "Aizawl",
+    "state": "Mizoram",
+    "lat": 23.7271,
+    "lon": 92.7176,
+    "localities": []
+  },
+  {
+    "city": "Kohima",
+    "state": "Nagaland",
+    "lat": 25.6751,
+    "lon": 94.1086,
+    "localities": []
+  },
+  {
+    "city": "Dimapur",
+    "state": "Nagaland",
+    "lat": 25.9091,
+    "lon": 93.7266,
+    "localities": []
+  },
+  {
+    "city": "Berhampur",
+    "state": "Odisha",
+    "lat": 19.315,
+    "lon": 84.7941,
+    "localities": []
+  },
+  {
+    "city": "Sambalpur",
+    "state": "Odisha",
+    "lat": 21.4669,
+    "lon": 83.9812,
+    "localities": []
+  },
+  {
+    "city": "Puri",
+    "state": "Odisha",
+    "lat": 19.8135,
+    "lon": 85.8312,
+    "localities": []
+  },
+  {
+    "city": "Balasore",
+    "state": "Odisha",
+    "lat": 21.4934,
+    "lon": 86.9135,
+    "localities": []
+  },
+  {
+    "city": "Puducherry",
+    "state": "Puducherry",
+    "lat": 11.9416,
+    "lon": 79.8083,
+    "localities": []
+  },
+  {
+    "city": "Patiala",
+    "state": "Punjab",
+    "lat": 30.3398,
+    "lon": 76.3869,
+    "localities": []
+  },
+  {
+    "city": "Bathinda",
+    "state": "Punjab",
+    "lat": 30.211,
+    "lon": 74.9455,
+    "localities": []
+  },
+  {
+    "city": "Mohali",
+    "state": "Punjab",
+    "lat": 30.7046,
+    "lon": 76.7179,
+    "localities": []
+  },
+  {
+    "city": "Pathankot",
+    "state": "Punjab",
+    "lat": 32.2643,
+    "lon": 75.6421,
+    "localities": []
+  },
+  {
+    "city": "Hoshiarpur",
+    "state": "Punjab",
+    "lat": 31.5143,
+    "lon": 75.9115,
+    "localities": []
+  },
+  {
+    "city": "Moga",
+    "state": "Punjab",
+    "lat": 30.823,
+    "lon": 75.1734,
+    "localities": []
+  },
+  {
+    "city": "Alwar",
+    "state": "Rajasthan",
+    "lat": 27.553,
+    "lon": 76.6346,
+    "localities": []
+  },
+  {
+    "city": "Bharatpur",
+    "state": "Rajasthan",
+    "lat": 27.2152,
+    "lon": 77.503,
+    "localities": []
+  },
+  {
+    "city": "Sikar",
+    "state": "Rajasthan",
+    "lat": 27.6094,
+    "lon": 75.1398,
+    "localities": []
+  },
+  {
+    "city": "Bhilwara",
+    "state": "Rajasthan",
+    "lat": 25.3407,
+    "lon": 74.6313,
+    "localities": []
+  },
+  {
+    "city": "Pali",
+    "state": "Rajasthan",
+    "lat": 25.7711,
+    "lon": 73.3234,
+    "localities": []
+  },
+  {
+    "city": "Sri Ganganagar",
+    "state": "Rajasthan",
+    "lat": 29.9038,
+    "lon": 73.8772,
+    "localities": []
+  },
+  {
+    "city": "Gangtok",
+    "state": "Sikkim",
+    "lat": 27.3314,
+    "lon": 88.6138,
+    "localities": []
+  },
+  {
+    "city": "Vellore",
+    "state": "Tamil Nadu",
+    "lat": 12.9165,
+    "lon": 79.1325,
+    "localities": []
+  },
+  {
+    "city": "Thoothukudi",
+    "state": "Tamil Nadu",
+    "lat": 8.7642,
+    "lon": 78.1348,
+    "localities": []
+  },
+  {
+    "city": "Thanjavur",
+    "state": "Tamil Nadu",
+    "lat": 10.787,
+    "lon": 79.1378,
+    "localities": []
+  },
+  {
+    "city": "Dindigul",
+    "state": "Tamil Nadu",
+    "lat": 10.3624,
+    "lon": 77.9695,
+    "localities": []
+  },
+  {
+    "city": "Nagercoil",
+    "state": "Tamil Nadu",
+    "lat": 8.1833,
+    "lon": 77.4119,
+    "localities": []
+  },
+  {
+    "city": "Kancheepuram",
+    "state": "Tamil Nadu",
+    "lat": 12.8342,
+    "lon": 79.7036,
+    "localities": []
+  },
+  {
+    "city": "Hosur",
+    "state": "Tamil Nadu",
+    "lat": 12.7409,
+    "lon": 77.8253,
+    "localities": []
+  },
+  {
+    "city": "Nizamabad",
+    "state": "Telangana",
+    "lat": 18.6725,
+    "lon": 78.0941,
+    "localities": []
+  },
+  {
+    "city": "Karimnagar",
+    "state": "Telangana",
+    "lat": 18.4386,
+    "lon": 79.1288,
+    "localities": []
+  },
+  {
+    "city": "Khammam",
+    "state": "Telangana",
+    "lat": 17.2473,
+    "lon": 80.1514,
+    "localities": []
+  },
+  {
+    "city": "Agartala",
+    "state": "Tripura",
+    "lat": 23.8315,
+    "lon": 91.2868,
+    "localities": []
+  },
+  {
+    "city": "Haridwar",
+    "state": "Uttarakhand",
+    "lat": 29.9457,
+    "lon": 78.1642,
+    "localities": []
+  },
+  {
+    "city": "Haldwani",
+    "state": "Uttarakhand",
+    "lat": 29.2183,
+    "lon": 79.513,
+    "localities": []
+  },
+  {
+    "city": "Roorkee",
+    "state": "Uttarakhand",
+    "lat": 29.8543,
+    "lon": 77.888,
+    "localities": []
+  },
+  {
+    "city": "Rudrapur",
+    "state": "Uttarakhand",
+    "lat": 28.9875,
+    "lon": 79.4141,
+    "localities": []
+  },
+  {
+    "city": "Nainital",
+    "state": "Uttarakhand",
+    "lat": 29.3919,
+    "lon": 79.4542,
+    "localities": []
+  },
+  {
+    "city": "Mathura",
+    "state": "Uttar Pradesh",
+    "lat": 27.4924,
+    "lon": 77.6737,
+    "localities": []
+  },
+  {
+    "city": "Ayodhya",
+    "state": "Uttar Pradesh",
+    "lat": 26.7922,
+    "lon": 82.1998,
+    "localities": []
+  },
+  {
+    "city": "Muzaffarnagar",
+    "state": "Uttar Pradesh",
+    "lat": 29.4727,
+    "lon": 77.7085,
+    "localities": []
+  },
+  {
+    "city": "Rampur",
+    "state": "Uttar Pradesh",
+    "lat": 28.808,
+    "lon": 79.026,
+    "localities": []
+  },
+  {
+    "city": "Shahjahanpur",
+    "state": "Uttar Pradesh",
+    "lat": 27.8815,
+    "lon": 79.9109,
+    "localities": []
+  },
+  {
+    "city": "Farrukhabad",
+    "state": "Uttar Pradesh",
+    "lat": 27.3906,
+    "lon": 79.58,
+    "localities": []
+  },
+  {
+    "city": "Mirzapur",
+    "state": "Uttar Pradesh",
+    "lat": 25.1337,
+    "lon": 82.5644,
+    "localities": []
+  },
+  {
+    "city": "Etawah",
+    "state": "Uttar Pradesh",
+    "lat": 26.7855,
+    "lon": 79.0216,
+    "localities": []
+  },
+  {
+    "city": "Bulandshahr",
+    "state": "Uttar Pradesh",
+    "lat": 28.407,
+    "lon": 77.8498,
+    "localities": []
+  },
+  {
+    "city": "Kharagpur",
+    "state": "West Bengal",
+    "lat": 22.346,
+    "lon": 87.232,
+    "localities": []
+  },
+  {
+    "city": "Bardhaman",
+    "state": "West Bengal",
+    "lat": 23.2324,
+    "lon": 87.8615,
+    "localities": []
+  },
+  {
+    "city": "Malda",
+    "state": "West Bengal",
+    "lat": 25.0108,
+    "lon": 88.1411,
+    "localities": []
+  },
+  {
+    "city": "Baharampur",
+    "state": "West Bengal",
+    "lat": 24.1048,
+    "lon": 88.2515,
+    "localities": []
+  },
+  {
+    "city": "Haldia",
+    "state": "West Bengal",
+    "lat": 22.0667,
+    "lon": 88.0698,
+    "localities": []
+  },
+  {
+    "city": "Darjeeling",
+    "state": "West Bengal",
+    "lat": 27.041,
+    "lon": 88.2663,
+    "localities": []
+  },
+  {
+    "city": "Port Blair",
+    "state": "Andaman and Nicobar Islands",
+    "lat": 11.6234,
+    "lon": 92.7265,
+    "localities": []
+  },
+  {
+    "city": "Leh",
+    "state": "Ladakh",
+    "lat": 34.1526,
+    "lon": 77.5771,
+    "localities": []
+  },
+  {
+    "city": "Kavaratti",
+    "state": "Lakshadweep",
+    "lat": 10.5593,
+    "lon": 72.6358,
+    "localities": []
+  },
+  {
+    "city": "Daman",
+    "state": "Dadra and Nagar Haveli and Daman and Diu",
+    "lat": 20.3974,
+    "lon": 72.8328,
+    "localities": []
+  },
+  {
+    "city": "Silvassa",
+    "state": "Dadra and Nagar Haveli and Daman and Diu",
+    "lat": 20.2766,
+    "lon": 73.0083,
+    "localities": []
+  },
+  {
+    "city": "Itanagar",
+    "state": "Arunachal Pradesh",
+    "lat": 27.0844,
+    "lon": 93.6053,
+    "localities": []
+  },
+  {
+    "city": "Dibrugarh",
+    "state": "Assam",
+    "lat": 27.4728,
+    "lon": 94.912,
+    "localities": []
+  },
+  {
+    "city": "Silchar",
+    "state": "Assam",
+    "lat": 24.8333,
+    "lon": 92.7789,
+    "localities": []
+  },
+  {
+    "city": "Jorhat",
+    "state": "Assam",
+    "lat": 26.7509,
+    "lon": 94.2037,
+    "localities": []
+  },
+  {
+    "city": "Tezpur",
+    "state": "Assam",
+    "lat": 26.6528,
+    "lon": 92.7926,
+    "localities": []
+  },
+  {
+    "city": "Tinsukia",
+    "state": "Assam",
+    "lat": 27.4922,
+    "lon": 95.3468,
+    "localities": []
+  },
+  {
+    "city": "Nagaon",
+    "state": "Assam",
+    "lat": 26.348,
+    "lon": 92.6838,
+    "localities": []
+  },
+  {
+    "city": "Sasaram",
+    "state": "Bihar",
+    "lat": 24.949,
+    "lon": 84.0314,
+    "localities": []
+  },
+  {
+    "city": "Hajipur",
+    "state": "Bihar",
+    "lat": 25.6858,
+    "lon": 85.2089,
+    "localities": []
+  },
+  {
+    "city": "Siwan",
+    "state": "Bihar",
+    "lat": 26.2196,
+    "lon": 84.3567,
+    "localities": []
+  },
+  {
+    "city": "Motihari",
+    "state": "Bihar",
+    "lat": 26.648,
+    "lon": 84.9173,
+    "localities": []
+  },
+  {
+    "city": "Bettiah",
+    "state": "Bihar",
+    "lat": 26.8027,
+    "lon": 84.5029,
+    "localities": []
+  },
+  {
+    "city": "Saharsa",
+    "state": "Bihar",
+    "lat": 25.8835,
+    "lon": 86.6006,
+    "localities": []
+  },
+  {
+    "city": "Bhubaneshwar",
+    "state": "Odisha",
+    "lat": 20.2961,
+    "lon": 85.8245,
+    "localities": []
+  },
+  {
+    "city": "Jharsuguda",
+    "state": "Odisha",
+    "lat": 21.8554,
+    "lon": 84.0062,
+    "localities": []
+  },
+  {
+    "city": "Angul",
+    "state": "Odisha",
+    "lat": 20.8409,
+    "lon": 85.1016,
+    "localities": []
+  },
+  {
+    "city": "Baripada",
+    "state": "Odisha",
+    "lat": 21.932,
+    "lon": 86.7265,
+    "localities": []
+  },
+  {
+    "city": "Chittorgarh",
+    "state": "Rajasthan",
+    "lat": 24.8887,
+    "lon": 74.6269,
+    "localities": []
+  },
+  {
+    "city": "Tonk",
+    "state": "Rajasthan",
+    "lat": 26.162,
+    "lon": 75.7895,
+    "localities": []
+  },
+  {
+    "city": "Kishangarh",
+    "state": "Rajasthan",
+    "lat": 26.5867,
+    "lon": 74.8542,
+    "localities": []
+  },
+  {
+    "city": "Beawar",
+    "state": "Rajasthan",
+    "lat": 26.1011,
+    "lon": 74.319,
+    "localities": []
+  },
+  {
+    "city": "Hanumangarh",
+    "state": "Rajasthan",
+    "lat": 29.5815,
+    "lon": 74.3294,
+    "localities": []
+  },
+  {
+    "city": "Barmer",
+    "state": "Rajasthan",
+    "lat": 25.7521,
+    "lon": 71.3967,
+    "localities": []
+  },
+  {
+    "city": "Jaisalmer",
+    "state": "Rajasthan",
+    "lat": 26.9157,
+    "lon": 70.9083,
+    "localities": []
+  },
+  {
+    "city": "Bundi",
+    "state": "Rajasthan",
+    "lat": 25.4305,
+    "lon": 75.6499,
+    "localities": []
+  },
+  {
+    "city": "Sawai Madhopur",
+    "state": "Rajasthan",
+    "lat": 26.0209,
+    "lon": 76.35,
+    "localities": []
+  },
+  {
+    "city": "Dholpur",
+    "state": "Rajasthan",
+    "lat": 26.7025,
+    "lon": 77.8934,
+    "localities": []
+  },
+  {
+    "city": "Jhunjhunu",
+    "state": "Rajasthan",
+    "lat": 28.1289,
+    "lon": 75.3995,
+    "localities": []
+  },
+  {
+    "city": "Nagaur",
+    "state": "Rajasthan",
+    "lat": 27.202,
+    "lon": 73.7339,
+    "localities": []
+  },
+  {
+    "city": "Churu",
+    "state": "Rajasthan",
+    "lat": 28.2925,
+    "lon": 74.9707,
+    "localities": []
+  },
+  {
+    "city": "Banswara",
+    "state": "Rajasthan",
+    "lat": 23.5468,
+    "lon": 74.435,
+    "localities": []
+  },
+  {
+    "city": "Dungarpur",
+    "state": "Rajasthan",
+    "lat": 23.843,
+    "lon": 73.7147,
+    "localities": []
+  },
+  {
+    "city": "Anantapur",
+    "state": "Andhra Pradesh",
+    "lat": 14.6819,
+    "lon": 77.6006,
+    "localities": []
+  },
+  {
+    "city": "Kadapa",
+    "state": "Andhra Pradesh",
+    "lat": 14.4673,
+    "lon": 78.8242,
+    "localities": []
+  },
+  {
+    "city": "Chittoor",
+    "state": "Andhra Pradesh",
+    "lat": 13.2172,
+    "lon": 79.1003,
+    "localities": []
+  },
+  {
+    "city": "Eluru",
+    "state": "Andhra Pradesh",
+    "lat": 16.7107,
+    "lon": 81.0952,
+    "localities": []
+  },
+  {
+    "city": "Ongole",
+    "state": "Andhra Pradesh",
+    "lat": 15.5057,
+    "lon": 80.0499,
+    "localities": []
+  },
+  {
+    "city": "Vizianagaram",
+    "state": "Andhra Pradesh",
+    "lat": 18.1067,
+    "lon": 83.3956,
+    "localities": []
+  },
+  {
+    "city": "Kakinada",
+    "state": "Andhra Pradesh",
+    "lat": 16.9891,
+    "lon": 82.2475,
+    "localities": []
+  },
+  {
+    "city": "Srikakulam",
+    "state": "Andhra Pradesh",
+    "lat": 18.2949,
+    "lon": 83.8938,
+    "localities": []
+  },
+  {
+    "city": "Machilipatnam",
+    "state": "Andhra Pradesh",
+    "lat": 16.1875,
+    "lon": 81.1389,
+    "localities": []
+  },
+  {
+    "city": "Nalgonda",
+    "state": "Telangana",
+    "lat": 17.0575,
+    "lon": 79.2684,
+    "localities": []
+  },
+  {
+    "city": "Mahbubnagar",
+    "state": "Telangana",
+    "lat": 16.7488,
+    "lon": 78.0035,
+    "localities": []
+  },
+  {
+    "city": "Adilabad",
+    "state": "Telangana",
+    "lat": 19.6641,
+    "lon": 78.532,
+    "localities": []
+  },
+  {
+    "city": "Siddipet",
+    "state": "Telangana",
+    "lat": 18.1019,
+    "lon": 78.8521,
+    "localities": []
+  },
+  {
+    "city": "Suryapet",
+    "state": "Telangana",
+    "lat": 17.1415,
+    "lon": 79.6236,
+    "localities": []
+  },
+  {
+    "city": "Ramagundam",
+    "state": "Telangana",
+    "lat": 18.755,
+    "lon": 79.474,
+    "localities": []
+  },
+  {
+    "city": "Cuddalore",
+    "state": "Tamil Nadu",
+    "lat": 11.748,
+    "lon": 79.7714,
+    "localities": []
+  },
+  {
+    "city": "Kumbakonam",
+    "state": "Tamil Nadu",
+    "lat": 10.9617,
+    "lon": 79.3881,
+    "localities": []
+  },
+  {
+    "city": "Karur",
+    "state": "Tamil Nadu",
+    "lat": 10.9601,
+    "lon": 78.0766,
+    "localities": []
+  },
+  {
+    "city": "Namakkal",
+    "state": "Tamil Nadu",
+    "lat": 11.2194,
+    "lon": 78.1678,
+    "localities": []
+  },
+  {
+    "city": "Sivakasi",
+    "state": "Tamil Nadu",
+    "lat": 9.4533,
+    "lon": 77.8024,
+    "localities": []
+  },
+  {
+    "city": "Pollachi",
+    "state": "Tamil Nadu",
+    "lat": 10.6583,
+    "lon": 77.0085,
+    "localities": []
+  },
+  {
+    "city": "Ooty",
+    "state": "Tamil Nadu",
+    "lat": 11.4102,
+    "lon": 76.695,
+    "localities": []
+  },
+  {
+    "city": "Kodaikanal",
+    "state": "Tamil Nadu",
+    "lat": 10.2381,
+    "lon": 77.4892,
+    "localities": []
+  },
+  {
+    "city": "Tiruvannamalai",
+    "state": "Tamil Nadu",
+    "lat": 12.2253,
+    "lon": 79.0747,
+    "localities": []
+  },
+  {
+    "city": "Krishnagiri",
+    "state": "Tamil Nadu",
+    "lat": 12.5186,
+    "lon": 78.2137,
+    "localities": []
+  },
+  {
+    "city": "Dharmapuri",
+    "state": "Tamil Nadu",
+    "lat": 12.1211,
+    "lon": 78.1582,
+    "localities": []
+  },
+  {
+    "city": "Nagapattinam",
+    "state": "Tamil Nadu",
+    "lat": 10.7672,
+    "lon": 79.8449,
+    "localities": []
+  },
+  {
+    "city": "Pudukkottai",
+    "state": "Tamil Nadu",
+    "lat": 10.3797,
+    "lon": 78.8208,
+    "localities": []
+  },
+  {
+    "city": "Virudhunagar",
+    "state": "Tamil Nadu",
+    "lat": 9.568,
+    "lon": 77.9624,
+    "localities": []
+  },
+  {
+    "city": "Ramanathapuram",
+    "state": "Tamil Nadu",
+    "lat": 9.3639,
+    "lon": 78.8395,
+    "localities": []
+  },
+  {
+    "city": "Theni",
+    "state": "Tamil Nadu",
+    "lat": 10.0104,
+    "lon": 77.4768,
+    "localities": []
+  },
+  {
+    "city": "Kanyakumari",
+    "state": "Tamil Nadu",
+    "lat": 8.0883,
+    "lon": 77.5385,
+    "localities": []
+  },
+  {
+    "city": "Rishikesh",
+    "state": "Uttarakhand",
+    "lat": 30.0869,
+    "lon": 78.2676,
+    "localities": []
+  },
+  {
+    "city": "Mussoorie",
+    "state": "Uttarakhand",
+    "lat": 30.4598,
+    "lon": 78.0644,
+    "localities": []
+  },
+  {
+    "city": "Almora",
+    "state": "Uttarakhand",
+    "lat": 29.5892,
+    "lon": 79.6467,
+    "localities": []
+  },
+  {
+    "city": "Pithoragarh",
+    "state": "Uttarakhand",
+    "lat": 29.5829,
+    "lon": 80.2182,
+    "localities": []
+  },
+  {
+    "city": "Kashipur",
+    "state": "Uttarakhand",
+    "lat": 29.2104,
+    "lon": 78.9619,
+    "localities": []
+  },
+  {
+    "city": "Sitapur",
+    "state": "Uttar Pradesh",
+    "lat": 27.5619,
+    "lon": 80.6824,
+    "localities": []
+  },
+  {
+    "city": "Unnao",
+    "state": "Uttar Pradesh",
+    "lat": 26.5393,
+    "lon": 80.4878,
+    "localities": []
+  },
+  {
+    "city": "Rae Bareli",
+    "state": "Uttar Pradesh",
+    "lat": 26.2345,
+    "lon": 81.2409,
+    "localities": []
+  },
+  {
+    "city": "Sultanpur",
+    "state": "Uttar Pradesh",
+    "lat": 26.2648,
+    "lon": 82.0727,
+    "localities": []
+  },
+  {
+    "city": "Basti",
+    "state": "Uttar Pradesh",
+    "lat": 26.814,
+    "lon": 82.763,
+    "localities": []
+  },
+  {
+    "city": "Bahraich",
+    "state": "Uttar Pradesh",
+    "lat": 27.5706,
+    "lon": 81.5977,
+    "localities": []
+  },
+  {
+    "city": "Gonda",
+    "state": "Uttar Pradesh",
+    "lat": 27.134,
+    "lon": 81.9619,
+    "localities": []
+  },
+  {
+    "city": "Azamgarh",
+    "state": "Uttar Pradesh",
+    "lat": 26.0739,
+    "lon": 83.1859,
+    "localities": []
+  },
+  {
+    "city": "Jaunpur",
+    "state": "Uttar Pradesh",
+    "lat": 25.7464,
+    "lon": 82.6837,
+    "localities": []
+  },
+  {
+    "city": "Ballia",
+    "state": "Uttar Pradesh",
+    "lat": 25.758,
+    "lon": 84.1489,
+    "localities": []
+  },
+  {
+    "city": "Ghazipur",
+    "state": "Uttar Pradesh",
+    "lat": 25.5878,
+    "lon": 83.5783,
+    "localities": []
+  },
+  {
+    "city": "Banda",
+    "state": "Uttar Pradesh",
+    "lat": 25.4752,
+    "lon": 80.336,
+    "localities": []
+  },
+  {
+    "city": "Lakhimpur",
+    "state": "Uttar Pradesh",
+    "lat": 27.9462,
+    "lon": 80.7787,
+    "localities": []
+  },
+  {
+    "city": "Hardoi",
+    "state": "Uttar Pradesh",
+    "lat": 27.395,
+    "lon": 80.131,
+    "localities": []
+  },
+  {
+    "city": "Budaun",
+    "state": "Uttar Pradesh",
+    "lat": 28.0362,
+    "lon": 79.126,
+    "localities": []
+  },
+  {
+    "city": "Bijnor",
+    "state": "Uttar Pradesh",
+    "lat": 29.3724,
+    "lon": 78.1358,
+    "localities": []
+  },
+  {
+    "city": "Hapur",
+    "state": "Uttar Pradesh",
+    "lat": 28.7306,
+    "lon": 77.7759,
+    "localities": []
+  },
+  {
+    "city": "Shamli",
+    "state": "Uttar Pradesh",
+    "lat": 29.4498,
+    "lon": 77.3128,
+    "localities": []
+  },
+  {
+    "city": "Amroha",
+    "state": "Uttar Pradesh",
+    "lat": 28.9044,
+    "lon": 78.4673,
+    "localities": []
+  },
+  {
+    "city": "Pilibhit",
+    "state": "Uttar Pradesh",
+    "lat": 28.6312,
+    "lon": 79.8044,
+    "localities": []
+  },
+  {
+    "city": "Mainpuri",
+    "state": "Uttar Pradesh",
+    "lat": 27.2288,
+    "lon": 79.025,
+    "localities": []
+  },
+  {
+    "city": "Firozpur",
+    "state": "Punjab",
+    "lat": 30.9331,
+    "lon": 74.6225,
+    "localities": []
+  },
+  {
+    "city": "Sangrur",
+    "state": "Punjab",
+    "lat": 30.2458,
+    "lon": 75.8421,
+    "localities": []
+  },
+  {
+    "city": "Batala",
+    "state": "Punjab",
+    "lat": 31.8189,
+    "lon": 75.2026,
+    "localities": []
+  },
+  {
+    "city": "Abohar",
+    "state": "Punjab",
+    "lat": 30.1453,
+    "lon": 74.1995,
+    "localities": []
+  },
+  {
+    "city": "Khanna",
+    "state": "Punjab",
+    "lat": 30.7071,
+    "lon": 76.217,
+    "localities": []
+  },
+  {
+    "city": "Phagwara",
+    "state": "Punjab",
+    "lat": 31.224,
+    "lon": 75.7708,
+    "localities": []
+  },
+  {
+    "city": "Muktsar",
+    "state": "Punjab",
+    "lat": 30.4762,
+    "lon": 74.5122,
+    "localities": []
+  },
+  {
+    "city": "Barnala",
+    "state": "Punjab",
+    "lat": 30.3819,
+    "lon": 75.5468,
+    "localities": []
+  },
+  {
+    "city": "Kapurthala",
+    "state": "Punjab",
+    "lat": 31.3801,
+    "lon": 75.38,
+    "localities": []
+  },
+  {
+    "city": "Faridkot",
+    "state": "Punjab",
+    "lat": 30.6774,
+    "lon": 74.7539,
+    "localities": []
+  },
+  {
+    "city": "Gurdaspur",
+    "state": "Punjab",
+    "lat": 32.0419,
+    "lon": 75.4053,
+    "localities": []
+  },
+  {
+    "city": "Jalpaiguri",
+    "state": "West Bengal",
+    "lat": 26.5435,
+    "lon": 88.7196,
+    "localities": []
+  },
+  {
+    "city": "Cooch Behar",
+    "state": "West Bengal",
+    "lat": 26.3452,
+    "lon": 89.4482,
+    "localities": []
+  },
+  {
+    "city": "Raiganj",
+    "state": "West Bengal",
+    "lat": 25.6329,
+    "lon": 88.1317,
+    "localities": []
+  },
+  {
+    "city": "Balurghat",
+    "state": "West Bengal",
+    "lat": 25.2305,
+    "lon": 88.781,
+    "localities": []
+  },
+  {
+    "city": "Krishnanagar",
+    "state": "West Bengal",
+    "lat": 23.4013,
+    "lon": 88.5021,
+    "localities": []
+  },
+  {
+    "city": "Bankura",
+    "state": "West Bengal",
+    "lat": 23.2313,
+    "lon": 87.0784,
+    "localities": []
+  },
+  {
+    "city": "Purulia",
+    "state": "West Bengal",
+    "lat": 23.3322,
+    "lon": 86.3616,
+    "localities": []
+  },
+  {
+    "city": "Medinipur",
+    "state": "West Bengal",
+    "lat": 22.4257,
+    "lon": 87.3199,
+    "localities": []
+  },
+  {
+    "city": "Tamluk",
+    "state": "West Bengal",
+    "lat": 22.2953,
+    "lon": 87.9225,
+    "localities": []
+  },
+  {
+    "city": "Serampore",
+    "state": "West Bengal",
+    "lat": 22.7523,
+    "lon": 88.3426,
+    "localities": []
+  },
+  {
+    "city": "Chandannagar",
+    "state": "West Bengal",
+    "lat": 22.8671,
+    "lon": 88.3674,
+    "localities": []
+  },
+  {
+    "city": "Kalyani",
+    "state": "West Bengal",
+    "lat": 22.9751,
+    "lon": 88.4345,
+    "localities": []
+  },
+  {
+    "city": "Alipurduar",
+    "state": "West Bengal",
+    "lat": 26.4918,
+    "lon": 89.5271,
+    "localities": []
+  },
+  {
+    "city": "Kalimpong",
+    "state": "West Bengal",
+    "lat": 27.0594,
+    "lon": 88.4695,
+    "localities": []
+  }
+]

@@ -1,28 +1,28 @@
-/* SafeReport design tokens — single source of truth. No hardcoded random values. */
+/* SafeReport design tokens — white, restrained navy accent, 8-10px radius, 14px base. */
 :root {
   /* Color */
   --navy-900: #0f2440;
   --navy-800: #16325c;
   --navy-700: #1f4480;
-  --blue-muted: #4a6fa5;
-  --blue-soft: #e8eef7;
-  --bg: #f2f4f8;
+  --blue-muted: #3b5b8c;
+  --blue-soft: #eef2f7;
+  --bg: #f7f8fa;
   --card: #ffffff;
-  --card-warm: #fafbfc;
-  --ink: #232a35;
-  --ink-soft: #5b6472;
-  --ink-faint: #8a93a3;
-  --line: #e3e7ee;
-  --risk-low-bg: #e3f2e7;
-  --risk-low-ink: #256b3f;
-  --risk-med-bg: #faf0d7;
-  --risk-med-ink: #8a5f14;
-  --risk-high-bg: #f9e2e2;
-  --risk-high-ink: #a02a2a;
-  --risk-na-bg: #eceff3;
-  --risk-na-ink: #66707e;
+  --card-warm: #f9fafb;
+  --ink: #111827;
+  --ink-soft: #4b5563;
+  --ink-faint: #6b7280;
+  --line: #e5e7eb;
+  --risk-low-bg: #ecfdf5;
+  --risk-low-ink: #065f46;
+  --risk-med-bg: #fffbeb;
+  --risk-med-ink: #92400e;
+  --risk-high-bg: #fef2f2;
+  --risk-high-ink: #991b1b;
+  --risk-na-bg: #f3f4f6;
+  --risk-na-ink: #4b5563;
 
-  /* Spacing scale */
+  /* Spacing scale (4/8px) */
   --s-1: 4px;
   --s-2: 8px;
   --s-3: 12px;
@@ -32,27 +32,27 @@
   --s-8: 32px;
   --s-10: 40px;
 
-  /* Radius */
-  --r-card: 20px;
-  --r-inner: 14px;
-  --r-btn: 12px;
+  /* Radius (8-10px) */
+  --r-card: 10px;
+  --r-inner: 8px;
+  --r-btn: 8px;
   --r-pill: 999px;
 
-  /* Shadows (very soft) + thin borders */
-  --shadow: 0 1px 2px rgba(15, 36, 64, 0.05), 0 4px 16px rgba(15, 36, 64, 0.05);
-  --shadow-hover: 0 2px 4px rgba(15, 36, 64, 0.07), 0 8px 24px rgba(15, 36, 64, 0.09);
+  /* Near-flat shadows + hairline borders */
+  --shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow-hover: 0 2px 6px rgba(17, 24, 39, 0.06);
 
   /* Typography */
-  --font: 'Inter', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --fs-hero: 36px;
-  --fs-section: 22px;
-  --fs-card-title: 16px;
-  --fs-body: 15px;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-hero: 32px;
+  --fs-section: 20px;
+  --fs-card-title: 15px;
+  --fs-body: 14px;
   --fs-meta: 12.5px;
 
-  /* Transitions */
-  --t-fast: 150ms ease;
-  --t-med: 250ms ease;
+  /* Transitions (150-200ms ease-out) */
+  --t-fast: 150ms ease-out;
+  --t-med: 180ms ease-out;
 
   /* Layout */
   --max: 1180px;

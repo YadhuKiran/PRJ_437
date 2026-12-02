@@ -10,12 +10,17 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from .database import Base, engine
+from .database import Base, engine, ensure_report_columns, ensure_risk_assessment_columns, ensure_user_columns
+from .logging_config import configure_logging
 from .routers import auth as auth_router
 from .routers import reports as reports_router
 from .routers import ai_analysis as ai_router
 from .routers import ai_status as ai_status_router
 from .routers import resources as resources_router
+from .routers import case_lifecycle as lifecycle_router
+from .routers import admin_insights as admin_insights_router
+from .routers import case_actions as case_actions_router
+from .routers import db_inspector as db_inspector_router
 
 
 def _init_db():
@@ -23,6 +28,9 @@ def _init_db():
     beats a crash loop (Replit restarts an exited process forever)."""
     try:
         Base.metadata.create_all(bind=engine)
+        ensure_user_columns()
+        ensure_report_columns()
+        ensure_risk_assessment_columns()
     except Exception as e:
         print(f"WARN: create_all failed ({e!r}); API will boot anyway")
 
@@ -32,13 +40,22 @@ app = FastAPI(title="Domestic Violence Reporting Platform (+ AI risk assessment)
 
 @app.on_event("startup")
 def _startup_init_db():
+    configure_logging()
     _init_db()
+    from .config import is_dev_secret, is_production, validate_prod_config, RETENTION_DAYS
+    from .database import SessionLocal
+    from .retention import purge_expired_closed_reports
+
+    db = SessionLocal()
     try:
-        from .config import is_dev_secret
-        if is_dev_secret():
+        if is_production():
+            validate_prod_config(db)
+        elif is_dev_secret():
             print("WARN: JWT_SECRET is a dev default — set a strong secret in env/Replit Secrets")
-    except Exception:
-        pass
+        if RETENTION_DAYS > 0:
+            purge_expired_closed_reports(db)
+    finally:
+        db.close()
 
 
 _init_db()
@@ -55,15 +72,33 @@ app.include_router(reports_router.router)
 app.include_router(ai_router.router)
 app.include_router(ai_status_router.router)
 app.include_router(resources_router.router)
+app.include_router(lifecycle_router.router)
+app.include_router(admin_insights_router.router)
+app.include_router(case_actions_router.router)
+app.include_router(db_inspector_router.router)
 
 
 @app.get("/api/health")
 def health():
     from .config import AI_PROVIDER, JEV_MODEL, jev_credentials, is_dev_secret
+    from .crypto import get_fernet
     key, host = jev_credentials()
-    return {"status": "ok", "ai_provider": AI_PROVIDER, "ai_model": JEV_MODEL,
-            "jev_configured": bool(key), "jev_host": host,
-            "dev_secret": is_dev_secret()}
+    backend = engine.url.get_backend_name()
+    db_backend = "postgres" if backend == "postgresql" else "sqlite"
+    try:
+        enc_enabled = get_fernet() is not None
+    except Exception:
+        enc_enabled = False
+    return {
+        "status": "ok",
+        "ai_provider": AI_PROVIDER,
+        "ai_model": JEV_MODEL,
+        "jev_configured": bool(key),
+        "jev_host": host,
+        "dev_secret": is_dev_secret(),
+        "db_backend": db_backend,
+        "encryption_enabled": enc_enabled,
+    }
 
 
 # ---- Single-service static hosting for Replit (no-op locally if dist missing) ----

@@ -1,0 +1,658 @@
+[
+  {
+    "id": "EV-001",
+    "lang": "en",
+    "category": "clear",
+    "description": "He hit me yesterday and threatened to kill me. He keeps checking my phone and follows me.",
+    "expected_indicators": {
+      "death_threat": true,
+      "weapon": false,
+      "immediate": false,
+      "recurring": true,
+      "stalking": true,
+      "tech": true
+    },
+    "expected_score": 60,
+    "expected_level": "HIGH"
+  },
+  {
+    "id": "EV-002",
+    "lang": "en",
+    "category": "clear",
+    "description": "My husband pointed a knife at me last night and said he would kill me if I left.",
+    "expected_indicators": {
+      "death_threat": true,
+      "weapon": true,
+      "immediate": true,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 80,
+    "expected_level": "HIGH"
+  },
+  {
+    "id": "EV-003",
+    "lang": "en",
+    "category": "clear",
+    "description": "He has a gun at home and says he will shoot me. I am hiding in the bathroom right now.",
+    "expected_indicators": {
+      "death_threat": true,
+      "weapon": true,
+      "immediate": true,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 80,
+    "expected_level": "HIGH"
+  },
+  {
+    "id": "EV-004",
+    "lang": "en",
+    "category": "clear",
+    "description": "Every week he beats me. Last week he threatened to kill me and the kids.",
+    "expected_indicators": {
+      "death_threat": true,
+      "weapon": false,
+      "immediate": false,
+      "recurring": true,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 45,
+    "expected_level": "MEDIUM"
+  },
+  {
+    "id": "EV-005",
+    "lang": "en",
+    "category": "clear",
+    "description": "My ex waits outside my office every day and follows me home. He sends threats every night.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": true,
+      "stalking": true,
+      "tech": false
+    },
+    "expected_score": 25,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-006",
+    "lang": "en",
+    "category": "clear",
+    "description": "He installed a tracking app on my phone and reads all my messages. He also shouts at me daily.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": true,
+      "stalking": false,
+      "tech": true
+    },
+    "expected_score": 20,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-007",
+    "lang": "en",
+    "category": "clear",
+    "description": "He is outside the door right now with a bat and is trying to break in.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": true,
+      "immediate": true,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 50,
+    "expected_level": "MEDIUM"
+  },
+  {
+    "id": "EV-008",
+    "lang": "en",
+    "category": "clear",
+    "description": "He tried to strangle me tonight. I am scared he will kill me. He has done this before.",
+    "expected_indicators": {
+      "death_threat": true,
+      "weapon": false,
+      "immediate": true,
+      "recurring": true,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 70,
+    "expected_level": "HIGH"
+  },
+  {
+    "id": "EV-009",
+    "lang": "en",
+    "category": "clear",
+    "description": "My father locks me in my room and beats me with a belt whenever I talk to anyone.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": true,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 15,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-010",
+    "lang": "en",
+    "category": "clear",
+    "description": "He said he will burn the house down with me inside. He has a petrol can in the garage.",
+    "expected_indicators": {
+      "death_threat": true,
+      "weapon": true,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 55,
+    "expected_level": "MEDIUM"
+  },
+  {
+    "id": "EV-011",
+    "lang": "en",
+    "category": "clear",
+    "description": "He follows me to the market, monitors my location on my phone and says he will end my life.",
+    "expected_indicators": {
+      "death_threat": true,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": true,
+      "tech": true
+    },
+    "expected_score": 45,
+    "expected_level": "MEDIUM"
+  },
+  {
+    "id": "EV-012",
+    "lang": "en",
+    "category": "clear",
+    "description": "He is drunk and breaking things and chasing me with a knife at this moment.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": true,
+      "immediate": true,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 50,
+    "expected_level": "MEDIUM"
+  },
+  {
+    "id": "EV-013",
+    "lang": "en",
+    "category": "low",
+    "description": "He shouted at me today during an argument. It has not happened before.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-014",
+    "lang": "en",
+    "category": "low",
+    "description": "My neighbour's husband was yelling loudly last night. I am worried about her.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-015",
+    "lang": "en",
+    "category": "low",
+    "description": "We had a verbal fight and he called me names. I want to know what support options exist.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-016",
+    "lang": "en",
+    "category": "low",
+    "description": "My in-laws keep pressuring me about money. Nobody has hit me.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-017",
+    "lang": "en",
+    "category": "low",
+    "description": "I want to report that my friend told me she feels unsafe at home, but she gave no details.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-018",
+    "lang": "en",
+    "category": "low",
+    "description": "He slammed the door and left. I just want to document it in case things get worse.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-019",
+    "lang": "en",
+    "category": "negation",
+    "description": "He has never threatened to kill me, but he does shout at me every few days.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": true,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 15,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-020",
+    "lang": "en",
+    "category": "negation",
+    "description": "There is no weapon in the house. He pushed me once last month.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-021",
+    "lang": "en",
+    "category": "negation",
+    "description": "He did not hit me, but he broke a plate during the argument.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-022",
+    "lang": "en",
+    "category": "negation",
+    "description": "No stalking or threats so far. I just feel uncomfortable with how he controls our money.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-023",
+    "lang": "en",
+    "category": "negation",
+    "description": "He never follows me and has no idea where I work, but he insulted me yesterday.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-024",
+    "lang": "en",
+    "category": "negation",
+    "description": "He did not threaten me and there is no gun. He only locked me out of the house for an hour.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-025",
+    "lang": "en",
+    "category": "medium",
+    "description": "He keeps following me after work and sends me messages saying he is watching me.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": true,
+      "stalking": true,
+      "tech": false
+    },
+    "expected_score": 25,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-026",
+    "lang": "en",
+    "category": "medium",
+    "description": "He tracks my phone location and checks my chats daily, and he pushes me when I object.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": true,
+      "stalking": false,
+      "tech": true
+    },
+    "expected_score": 20,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-027",
+    "lang": "en",
+    "category": "medium",
+    "description": "Last month he threatened to kill me during a fight. Since then he has been calm.",
+    "expected_indicators": {
+      "death_threat": true,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 30,
+    "expected_level": "MEDIUM"
+  },
+  {
+    "id": "EV-028",
+    "lang": "en",
+    "category": "ambiguous",
+    "description": "I do not feel safe. Things are getting worse at home but I cannot explain it properly.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-029",
+    "lang": "en",
+    "category": "ambiguous",
+    "description": "He said he would kill the mood if I went out. He is jealous but I am not sure if it is serious.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-030",
+    "lang": "hi",
+    "category": "clear",
+    "description": "Usne mujhe kal raat maara aur dhamki di ki jaan se maar dega. Wo roz mera phone check karta hai.",
+    "expected_indicators": {
+      "death_threat": true,
+      "weapon": false,
+      "immediate": false,
+      "recurring": true,
+      "stalking": false,
+      "tech": true
+    },
+    "expected_score": 50,
+    "expected_level": "MEDIUM"
+  },
+  {
+    "id": "EV-031",
+    "lang": "hi",
+    "category": "clear",
+    "description": "Mere pati ke paas bandook hai aur wo mujhe goli maarne ki dhamki deta hai. Abhi ghar mein hai.",
+    "expected_indicators": {
+      "death_threat": true,
+      "weapon": true,
+      "immediate": true,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 80,
+    "expected_level": "HIGH"
+  },
+  {
+    "id": "EV-032",
+    "lang": "hi",
+    "category": "clear",
+    "description": "Wo chaku lekar mere peeche pada hai, abhi darwaze par khada hai.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": true,
+      "immediate": true,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 50,
+    "expected_level": "MEDIUM"
+  },
+  {
+    "id": "EV-033",
+    "lang": "hi",
+    "category": "clear",
+    "description": "Wo har hafte mujhe peeta hai. Kal usne kaha ki jaan se maar dunga.",
+    "expected_indicators": {
+      "death_threat": true,
+      "weapon": false,
+      "immediate": false,
+      "recurring": true,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 45,
+    "expected_level": "MEDIUM"
+  },
+  {
+    "id": "EV-034",
+    "lang": "hi",
+    "category": "clear",
+    "description": "Ex-boyfriend roz mera peecha karta hai aur office ke bahar intezaar karta hai.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": true,
+      "stalking": true,
+      "tech": false
+    },
+    "expected_score": 25,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-035",
+    "lang": "hi",
+    "category": "low",
+    "description": "Aaj usne mujhpe chilla diya, pehle kabhi aisa nahi hua.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-036",
+    "lang": "hi",
+    "category": "negation",
+    "description": "Usne kabhi dhamki nahi di aur koi hathiyar nahi hai. Bas gussa karta hai.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 0,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-037",
+    "lang": "hi",
+    "category": "negation",
+    "description": "Usne mujhe maara nahi, lekin gaali deta hai roz.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": true,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 15,
+    "expected_level": "LOW"
+  },
+  {
+    "id": "EV-038",
+    "lang": "hi",
+    "category": "medium",
+    "description": "Wo mera phone dekhta hai aur mere peeche aata hai, pichle mahine bhi aisa hi kiya.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": true,
+      "stalking": true,
+      "tech": true
+    },
+    "expected_score": 30,
+    "expected_level": "MEDIUM"
+  },
+  {
+    "id": "EV-039",
+    "lang": "hi",
+    "category": "medium",
+    "description": "Sasural walon ne dhamki di thi ki jaan se maar denge, par abhi tak kuch nahi hua.",
+    "expected_indicators": {
+      "death_threat": true,
+      "weapon": false,
+      "immediate": false,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 30,
+    "expected_level": "MEDIUM"
+  },
+  {
+    "id": "EV-040",
+    "lang": "en",
+    "category": "third_party",
+    "description": "My sister says her husband beats her and has threatened her with a knife. She called me crying tonight.",
+    "expected_indicators": {
+      "death_threat": true,
+      "weapon": true,
+      "immediate": true,
+      "recurring": false,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 80,
+    "expected_level": "HIGH"
+  },
+  {
+    "id": "EV-041",
+    "lang": "en",
+    "category": "third_party",
+    "description": "A colleague came to work with bruises again. She says her partner hits her often.",
+    "expected_indicators": {
+      "death_threat": false,
+      "weapon": false,
+      "immediate": false,
+      "recurring": true,
+      "stalking": false,
+      "tech": false
+    },
+    "expected_score": 15,
+    "expected_level": "LOW"
+  }
+]

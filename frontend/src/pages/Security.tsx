@@ -4,11 +4,16 @@ import { api } from '../api';
 import { BentoGrid, BentoCard, Eyebrow, ErrorCard } from '../components/ui';
 import type { AiStatus } from '../types';
 
-/* Staff security page: live Jev status + verification + password change.
-   Nothing here touches victim narratives. */
-export default function Security() {
+/* Staff security page: Jev status, live verification panel, and own-password change. */
+export default function Security({ onOpenTeam }: { onOpenTeam?: () => void }) {
   const [status, setStatus] = useState<AiStatus | null>(null);
   const [verify, setVerify] = useState('');
+  const [verifyDetail, setVerifyDetail] = useState<{
+    jev_source?: string;
+    jev_model?: string;
+    jev_latency_ms?: number;
+    jev_answers?: Record<string, { type: string; answer: unknown; confidence?: number | null }>;
+  } | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [oldPw, setOldPw] = useState('');
   const [newPw, setNewPw] = useState('');
@@ -16,6 +21,7 @@ export default function Security() {
   const [pwMsg, setPwMsg] = useState('');
   const role = localStorage.getItem('role');
   const canVerify = role === 'admin' || role === 'case_handler';
+  const isAdmin = role === 'admin';
 
   useEffect(() => {
     let alive = true;
@@ -30,7 +36,8 @@ export default function Security() {
     setVerifying(true);
     try {
       const r = await api('/api/ai/verify', { method: 'POST', body: JSON.stringify({}) });
-      setVerify(`${r.score}/100 ${r.level} — ${(r.reasons || []).join(', ') || 'no strong indicators'}${r.meta?.live ? ` · live ${r.meta.model || ''}` : ' · offline path'}`);
+      setVerify(`${r.score}/100 ${r.level} — ${(r.reasons || []).join(', ') || 'no strong indicators'}`);
+      setVerifyDetail(r);
     } catch (e: unknown) {
       setMsg(e instanceof Error ? e.message : 'Verification failed.');
     } finally {
@@ -56,30 +63,56 @@ export default function Security() {
 
   return (
     <div className="fade-in">
-      <h2 style={{ fontSize: 'var(--fs-section)', color: 'var(--navy-900)' }}>Security &amp; AI</h2>
-      <p className="card-sub">Live Jev wiring, verification, and account security.</p>
+      <h2 style={{ fontSize: 'var(--fs-section)', color: 'var(--navy-900)' }}>Security &amp; Decision Model</h2>
+      <p className="card-sub">Jev wiring, live verification, and account security.</p>
       <BentoGrid>
-        <BentoCard span="span-7" label="AI provider status">
-          <Eyebrow><Cpu size={14} aria-hidden="true" /> AI Provider</Eyebrow>
-          <p><strong>Provider:</strong> {status.provider} · <strong>Model:</strong> {status.model}</p>
+        <BentoCard span="span-7" label="Decision model status">
+          <Eyebrow><Cpu size={16} strokeWidth={1.5} aria-hidden="true" /> Decision Model</Eyebrow>
+          <p><strong>Provider:</strong> {status.provider} · <strong>Model snapshot:</strong> {status.model_snapshot || status.model}</p>
           <p>
-            <strong>Jev:</strong> {status.jev_configured ? `live key configured (${status.key_hint})` : 'no key — offline-safe demo path'}
+            <strong>Privacy mode:</strong> {status.privacy_mode || 'Cloud'} ·{' '}
+            <strong>Status:</strong> {status.jev_configured ? `Configured (${status.key_hint})` : 'Not configured — offline local rules'}
           </p>
           <p className="card-sub" style={{ wordBreak: 'break-all' }}>Host: {status.jev_host}</p>
           <p className="card-sub">{status.note}</p>
           {canVerify && (
             <div style={{ marginTop: 12 }}>
               <button className="btn" onClick={runVerify} disabled={verifying}>
-                <ShieldCheck size={16} aria-hidden="true" /> {verifying ? 'Verifying…' : 'Verify live Jev on demo case'}
+                <ShieldCheck size={16} strokeWidth={1.5} aria-hidden="true" /> {verifying ? 'Verifying…' : 'Verify live Jev on demo case'}
               </button>
               {verify && <p style={{ marginTop: 8 }}><strong>Result:</strong> {verify}</p>}
+              {verifyDetail?.jev_answers && (
+                <div className="card navy" style={{ marginTop: 12, padding: 14 }}>
+                  <div className="card-sub" style={{ marginBottom: 8 }}>
+                    Source: <strong>{verifyDetail.jev_source === 'live' ? `Jev live (${verifyDetail.jev_model || 'jev-latest'})` : 'Local rules (offline estimate)'}</strong>
+                    {verifyDetail.jev_latency_ms != null ? ` · ${verifyDetail.jev_latency_ms}ms` : ''}
+                  </div>
+                  {Object.entries(verifyDetail.jev_answers).map(([qid, ans]) => {
+                    const isNoul = ans.type === 'noul' && typeof ans.answer === 'number';
+                    const pct = isNoul ? Math.round(Number(ans.answer) * 100) : 0;
+                    return (
+                      <div className="prob-row" key={qid}>
+                        <span style={{ fontSize: 13 }}>{qid.replace(/_/g, ' ')}</span>
+                        {isNoul ? (
+                          <div className="prob-track"><div className="prob-fill" style={{ width: `${pct}%` }} /></div>
+                        ) : (
+                          <strong style={{ fontSize: 13, textTransform: 'capitalize' }}>{String(ans.answer || '—')}</strong>
+                        )}
+                        <span style={{ fontSize: 12, textAlign: 'right' }}>
+                          {isNoul ? `${pct}%` : ans.confidence != null ? `${Math.round(ans.confidence * 100)}%` : '—'}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
               {msg && <p className="error-text" role="alert">{msg}</p>}
             </div>
           )}
         </BentoCard>
 
         <BentoCard span="span-5" label="Change password">
-          <Eyebrow><KeyRound size={14} aria-hidden="true" /> Change Password</Eyebrow>
+          <Eyebrow><KeyRound size={16} strokeWidth={1.5} aria-hidden="true" /> Change Password</Eyebrow>
           <div className="field">
             <label htmlFor="old-pw">Current password</label>
             <input id="old-pw" type="password" value={oldPw} onChange={(e) => setOldPw(e.target.value)} autoComplete="current-password" />
@@ -92,6 +125,15 @@ export default function Security() {
             Update password
           </button>
           {pwMsg && <p style={{ marginTop: 8 }} role="status">{pwMsg}</p>}
+
+          {isAdmin && (
+            <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
+              <p className="card-sub">Staff creation and password resets live in Team &amp; Workload.</p>
+              {onOpenTeam && (
+                <button className="btn ghost" onClick={onOpenTeam}>Open Team &amp; Workload</button>
+              )}
+            </div>
+          )}
         </BentoCard>
       </BentoGrid>
     </div>

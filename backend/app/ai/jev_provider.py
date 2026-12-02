@@ -1,52 +1,95 @@
 """Jev decision-layer provider (TypeSafe System One) — REAL cloud integration.
 
-Verified contract (Sept 2026, docs.typesafe.ai + jev-agent.com/api-reference):
-  POST {host}/v1/systemone   (host = api.typesafe.ai | jev-agent.com/api)
+Verified contract (POST {host}/v1/systemone):
   Headers: Authorization: Bearer <key>, Content-Type: application/json
-  Body: {"model": "jev-latest", "state": "<narrative>",
+  Body: {"model": "jev-latest", "state": "<redacted state>",
          "questions": {id: {"type": "choice"|"score"|"noul",
                             "instructions": str, "criteria": ...}}}
-  Answers: choice -> {"choice", "confidence", "probabilities"},
-           noul   -> {"noul": 0..1} (no confidence field),
-           score  -> {"score", "legend", "probabilities", "confidence"}
 
 Architecture:
-  narrative -> local extraction (MockProvider, never invents) -> ONE Jev call
-  (immediate_danger noul, urgency choice, support_pathway choice,
-   needs_review noul) -> merged AIAnalysisResult -> deterministic risk_engine.
-
-Offline-safe for Replit: no key or no network -> raise so the caller engages
-the rule-based fallback (demo narrative still scores 85/100 HIGH). Nothing
-local is required: no Ollama, no model download, stdlib urllib only.
-
-Env (Replit Secrets, never commit):
-  AI_PROVIDER=jev
-  JEV_API_KEY=sk-...        (TypeSafe early-access, preferred in production)
-  JEV_AGENT_KEY=jv_live_... (free mirror key from jev-agent.com/api-access)
-  JEV_API_URL=...           (explicit override; else auto-selected by prefix)
-  JEV_MODEL=jev-latest      (pin e.g. jev-1.13.0 in production)
-
-Safety: Jev output only shapes recommendation + review routing; it NEVER
-triggers police contact, disclosure, or irreversible action (no such code
-path exists in this project).
+  narrative -> redact_pii() + local extraction (MockProvider) ->
+  structured state -> two bounded Jev calls (12 questions total) ->
+  full per-question results stored in `last_meta`.
+  NEVER changes risk_engine.py numeric score or band.
 """
 import json
-import urllib.request
+import re
+import time
 import urllib.error
+import urllib.request
+from typing import Any
 
 from .base import BaseAIProvider
 from .mock_provider import MockProvider
-from .validator import validate_ai_output
+from .redactor import redact_pii
 from ..config import JEV_MODEL, jev_credentials
 
-
-QUESTIONS = {
+QUESTIONS_BATCH_1 = {
     "immediate_danger": {
         "type": "noul",
         "instructions": "Does this report contain indicators of immediate danger to the reporter?",
         "criteria": {
             "true": "Explicit threat, weapon, trapped now, fear of imminent harm",
             "false": "No immediate danger described",
+        },
+    },
+    "weapon_access": {
+        "type": "noul",
+        "instructions": "Does the perpetrator have access to or mention a weapon?",
+        "criteria": {
+            "true": "Gun, knife, blade, bat, petrol, or other weapon mentioned",
+            "false": "No weapon mentioned",
+        },
+    },
+    "strangulation_or_choking": {
+        "type": "noul",
+        "instructions": "Does the report describe strangulation, choking, or suffocation?",
+        "criteria": {
+            "true": "Strangled, choked, grabbed throat, or prevented from breathing",
+            "false": "No strangulation or choking mentioned",
+        },
+    },
+    "children_involved": {
+        "type": "noul",
+        "instructions": "Are children or minors mentioned as present, threatened, or affected?",
+        "criteria": {
+            "true": "Kids, children, baby, son, daughter, or minor affected or present",
+            "false": "No children mentioned",
+        },
+    },
+    "victim_self_harm_risk": {
+        "type": "noul",
+        "instructions": "Does the reporter express self-harm or suicidal ideation?",
+        "criteria": {
+            "true": "Mentions suicide, ending own life, or self-harm",
+            "false": "No self-harm risk mentioned",
+        },
+    },
+    "escalation_recent": {
+        "type": "noul",
+        "instructions": "Is there evidence of recent escalation in frequency or severity?",
+        "criteria": {
+            "true": "Getting worse, more frequent, recent severe incident",
+            "false": "No recent escalation described",
+        },
+    },
+}
+
+QUESTIONS_BATCH_2 = {
+    "coercive_control": {
+        "type": "noul",
+        "instructions": "Are there indicators of coercive control (isolation, monitoring, financial/movement control)?",
+        "criteria": {
+            "true": "Locks in/out, controls money, monitors phone/location, isolates from family/friends",
+            "false": "No coercive control described",
+        },
+    },
+    "needs_review": {
+        "type": "noul",
+        "instructions": "Should this case require human review before any automated routing?",
+        "criteria": {
+            "true": "Any risk, ambiguity, or safety implication — default to review",
+            "false": "Purely informational with clearly no risk",
         },
     },
     "urgency": {
@@ -71,26 +114,83 @@ QUESTIONS = {
             "general": "General information or unclear need",
         },
     },
-    "needs_review": {
-        "type": "noul",
-        "instructions": "Should this case require human review before any automated action?",
+    "suggested_next_step": {
+        "type": "choice",
+        "instructions": "What safe next step should staff consider?",
         "criteria": {
-            "true": "Any risk, ambiguity, or safety implication — default to review",
-            "false": "Purely informational with clearly no risk",
+            "contact_reporter_safely": "Safe contact possible to offer direct support",
+            "share_resources_only": "Low urgency or anonymous; provide helpline/safety resources",
+            "refer_specialist": "Medical, legal, or shelter specialist referral needed",
+            "supervisor_review": "High risk, ambiguity, or complex safety concerns requiring senior review",
+        },
+    },
+    "coercive_control_intensity": {
+        "type": "score",
+        "instructions": "Rate the intensity of coercive control described in the report.",
+        "criteria": {
+            "none": "No coercive control indicators",
+            "mild": "Occasional jealousy or minor restriction",
+            "moderate": "Repeated monitoring, financial control, or isolation",
+            "severe": "Pervasive control, locking in/out, constant surveillance, or severe intimidation",
+        },
+    },
+    "incident_recency": {
+        "type": "choice",
+        "instructions": "How recently did the main reported incident occur?",
+        "criteria": {
+            "today": "Occurred today or right now",
+            "this_week": "Occurred yesterday or within the last 7 days",
+            "this_month": "Occurred within the last 30 days",
+            "older": "Occurred more than a month ago",
+            "unknown": "Timeframe not stated in the report",
+        },
+    },
+    "perpetrator_relationship": {
+        "type": "choice",
+        "instructions": "What is the relationship of the perpetrator to the affected person?",
+        "criteria": {
+            "partner": "Spouse, husband, wife, or intimate partner",
+            "ex_partner": "Former spouse or former partner",
+            "in_laws": "In-laws or spouse's family",
+            "other_family": "Parent, sibling, or other family member",
+            "other": "Non-family person (neighbour, colleague, stranger)",
+            "unknown": "Relationship not stated",
         },
     },
 }
 
+_STRANGLE_RE = re.compile(r"\b(strangle|strangled|choke|choked|choking|throat|suffocat)\b", re.I)
+_CHILD_RE = re.compile(r"\b(kid|kids|child|children|baby|son|daughter|minor|bacch[ae])\b", re.I)
+_SELF_HARM_RE = re.compile(r"\b(suicide|suicidal|self[- ]harm|kill myself|end my own life|hurt myself)\b", re.I)
+_ESCALATE_RE = re.compile(r"\b(worse|escalat|every day|keeps|daily|more often|badh raha)\b", re.I)
+_CONTROL_RE = re.compile(
+    r"\b(lock|locked|money|bank account|phone|monitoring|tracking|isolat|permission|controls)\b", re.I
+)
+
 _extractor = MockProvider()
 
 
-def _post_jev(state: str, timeout: int = 15) -> dict:
-    """Single round trip: all questions evaluated in parallel, sharing state cost."""
+def _build_state(redacted_text: str, reporter_type: str, base) -> str:
+    indicators = ", ".join(base.key_indicators) if base.key_indicators else "none"
+    abuse = ", ".join(base.abuse_types) if base.abuse_types else "none"
+    return (
+        f"Reporter type: {reporter_type}\n"
+        f"Locally extracted abuse types: {abuse}\n"
+        f"Locally extracted indicators: {indicators}\n"
+        f"Flags: threat={base.threat_detected}, weapon={base.weapon_mentioned}, "
+        f"recurring={base.recurring_incident}, stalking={base.stalking_detected}, "
+        f"immediate_danger={base.immediate_danger}\n\n"
+        f"Redacted narrative:\n{redacted_text[:3500]}"
+    )
+
+
+def _post_jev(state: str, questions: dict, timeout: int = 15) -> dict:
+    """Single round trip for a batch of questions."""
     key, host = jev_credentials()
     if not key:
         raise RuntimeError("Jev not configured (set JEV_API_KEY or JEV_AGENT_KEY)")
     body = json.dumps(
-        {"model": JEV_MODEL, "state": (state or "")[:4000], "questions": QUESTIONS}
+        {"model": JEV_MODEL, "state": (state or "")[:4000], "questions": questions}
     ).encode()
     headers = {
         "Content-Type": "application/json",
@@ -130,7 +230,7 @@ def _noul(ans: dict) -> float:
 def _choice(ans: dict) -> str:
     if not isinstance(ans, dict):
         return ""
-    for k in ("choice", "label", "key", "value", "winner"):
+    for k in ("choice", "label", "key", "value", "winner", "legend"):
         v = ans.get(k)
         if isinstance(v, str):
             return v.lower()
@@ -150,85 +250,224 @@ def _confidence(ans: dict) -> float | None:
     return float(v) if isinstance(v, (int, float)) else None
 
 
+def _normalize_answers(raw_answers: dict, questions: dict) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for qid, qdef in questions.items():
+        ans = raw_answers.get(qid, {}) if isinstance(raw_answers, dict) else {}
+        qtype = qdef["type"]
+        probs = ans.get("probabilities") if isinstance(ans, dict) else None
+        conf = _confidence(ans)
+        if qtype == "noul":
+            out[qid] = {
+                "type": "noul",
+                "answer": round(_noul(ans), 3),
+                "probabilities": probs or {},
+                "confidence": conf,
+            }
+        elif qtype == "score":
+            val = _choice(ans) or str(ans.get("score", "none")).lower() if isinstance(ans, dict) else "none"
+            out[qid] = {
+                "type": "score",
+                "answer": val,
+                "probabilities": probs or {},
+                "confidence": conf,
+            }
+        else:
+            out[qid] = {
+                "type": "choice",
+                "answer": _choice(ans),
+                "probabilities": probs or {},
+                "confidence": conf,
+            }
+    return out
+
+
+def _offline_estimates(text: str, base) -> dict[str, dict[str, Any]]:
+    """Deterministic local-rules estimates for all 14 questions (source='offline')."""
+    from .extractor import extract_fields
+
+    t = text or ""
+    strangle = bool(_STRANGLE_RE.search(t))
+    children = bool(_CHILD_RE.search(t))
+    self_harm = bool(_SELF_HARM_RE.search(t))
+    escalate = bool(_ESCALATE_RE.search(t)) or bool(base.recurring_incident)
+    control_hits = len(_CONTROL_RE.findall(t))
+    coercive = control_hits > 0
+
+    if re.search(r"\b(today|tonight|right now|this morning|aaj)\b", t, re.I):
+        recency = "today"
+    elif re.search(r"\b(yesterday|last night|kal|parso|this week|days ago)\b", t, re.I):
+        recency = "this_week"
+    elif re.search(r"\b(last month|weeks ago)\b", t, re.I):
+        recency = "this_month"
+    elif re.search(r"\b(last year|months ago|years ago)\b", t, re.I):
+        recency = "older"
+    else:
+        recency = "unknown"
+
+    rel = "unknown"
+    for ef in extract_fields(t):
+        if ef.field == "perpetrator_relationship":
+            rel = ef.value
+            break
+
+    if base.immediate_danger or base.weapon_mentioned or strangle:
+        urgency = "critical" if (base.weapon_mentioned or strangle) else "high"
+    elif base.threat_detected or base.stalking_detected:
+        urgency = "high" if base.recurring_incident else "moderate"
+    else:
+        urgency = "low"
+
+    if urgency == "critical":
+        pathway = "emergency"
+        next_step = "supervisor_review"
+    elif base.stalking_detected:
+        pathway = "legal"
+        next_step = "refer_specialist"
+    elif base.immediate_danger:
+        pathway = "shelter"
+        next_step = "contact_reporter_safely"
+    elif base.abuse_types:
+        pathway = "counselling"
+        next_step = "contact_reporter_safely"
+    else:
+        pathway = "general"
+        next_step = "share_resources_only"
+
+    if control_hits >= 3:
+        cc_level = "severe"
+    elif control_hits == 2:
+        cc_level = "moderate"
+    elif control_hits == 1:
+        cc_level = "mild"
+    else:
+        cc_level = "none"
+
+    needs_rev = 0.85 if (base.immediate_danger or base.threat_detected or strangle or len(t.strip()) < 30) else 0.35
+
+    def _n(flag: bool, hi: float = 0.85, lo: float = 0.1) -> dict[str, Any]:
+        return {"type": "noul", "answer": hi if flag else lo, "probabilities": {}, "confidence": None}
+
+    return {
+        "immediate_danger": _n(bool(base.immediate_danger or strangle)),
+        "weapon_access": _n(bool(base.weapon_mentioned)),
+        "strangulation_or_choking": _n(strangle, 0.8, 0.05),
+        "children_involved": _n(children, 0.8, 0.05),
+        "victim_self_harm_risk": _n(self_harm, 0.8, 0.05),
+        "escalation_recent": _n(escalate, 0.75, 0.15),
+        "coercive_control": _n(coercive, 0.75, 0.1),
+        "needs_review": {"type": "noul", "answer": needs_rev, "probabilities": {}, "confidence": None},
+        "urgency": {"type": "choice", "answer": urgency, "probabilities": {}, "confidence": 0.55},
+        "support_pathway": {"type": "choice", "answer": pathway, "probabilities": {}, "confidence": 0.55},
+        "suggested_next_step": {"type": "choice", "answer": next_step, "probabilities": {}, "confidence": 0.55},
+        "coercive_control_intensity": {"type": "score", "answer": cc_level, "probabilities": {}, "confidence": 0.55},
+        "incident_recency": {"type": "choice", "answer": recency, "probabilities": {}, "confidence": 0.55},
+        "perpetrator_relationship": {"type": "choice", "answer": rel, "probabilities": {}, "confidence": 0.55},
+    }
+
+
 class JevProvider(BaseAIProvider):
     """Decision-support layer, NOT an autonomous decider.
 
-    Safety rules enforced here:
-    - Jev output only shapes recommendation + review routing; it NEVER
-      triggers police contact, disclosure, or irreversible action (no such
-      code path exists in this project).
-    - Low confidence / failure -> human review defaults to True.
-    - Base indicators come from local extraction (no invented facts).
-    - Last Jev meta (urgency/pathway/confidence) is exposed via
-      `last_meta` so the API route can audit-log it WITHOUT the narrative.
+    Returns base AIAnalysisResult (never alters risk_engine score/band) and
+    populates `last_meta` with full per-question results, source, model, latency.
     """
 
     def __init__(self):
-        self.last_meta: dict = {}
+        self.last_meta: dict[str, Any] = {}
 
-    def analyze(self, text: str):
+    def analyze(self, text: str, reporter_type: str = "victim"):
+        from .extractor import extract_fields
+
+        # 1. Local extraction runs on raw text BEFORE redaction (contact fields stay local only).
+        _ = extract_fields(text or "")
         base = _extractor.analyze(text)  # validated AIAnalysisResult
+        # 2. Redact PII BEFORE building state or sending anything to Jev.
+        redacted_text, redaction_count = redact_pii(text or "")
         key, _host = jev_credentials()
         if not key:
-            # Offline / Replit without secrets: deterministic demo path.
-            self.last_meta = {"provider": "jev-offline", "live": False}
+            answers = _offline_estimates(redacted_text, base)
+            self.last_meta = {
+                "provider": "jev-offline",
+                "live": False,
+                "jev_source": "offline",
+                "jev_model": "local-rules",
+                "jev_latency_ms": 0,
+                "pii_redacted": True,
+                "redaction_count": redaction_count,
+                "jev_answers": answers,
+            }
             return base
-        payload = _post_jev(text or "")
-        answers = payload.get("answers", payload)
-        danger_p = _noul(answers.get("immediate_danger", {}))
-        review_p = _noul(answers.get("needs_review", {}))
-        urgency = _choice(answers.get("urgency", {}))
-        pathway = _choice(answers.get("support_pathway", {}))
-        urgency_conf = _confidence(answers.get("urgency", {}))
-        pathway_conf = _confidence(answers.get("support_pathway", {}))
 
-        danger = danger_p >= 0.5 or base.immediate_danger
-        # Critical/high urgency escalates to immediate danger (conservative,
-        # favouring recall over precision for safety triage).
-        if urgency in ("critical", "high"):
-            danger = True
-        indicators = list(base.key_indicators)
-        if urgency in ("critical", "high") and "urgency:" + urgency not in indicators:
-            indicators.append(f"urgency:{urgency}")
-        if pathway and pathway != "general" and f"pathway:{pathway}" not in indicators:
-            indicators.append(f"pathway:{pathway}")
+        state = _build_state(redacted_text, reporter_type, base)
+        t0 = time.monotonic()
+        p1 = _post_jev(state, QUESTIONS_BATCH_1)
+        p2 = _post_jev(state, QUESTIONS_BATCH_2)
+        latency_ms = int(round((time.monotonic() - t0) * 1000))
+
+        raw1 = p1.get("answers", p1)
+        raw2 = p2.get("answers", p2)
+        answers = {
+            **_normalize_answers(raw1, QUESTIONS_BATCH_1),
+            **_normalize_answers(raw2, QUESTIONS_BATCH_2),
+        }
+        model_snapshot = p2.get("model") or p1.get("model") or JEV_MODEL
 
         self.last_meta = {
             "provider": "jev-live",
             "live": True,
-            "model": payload.get("model", JEV_MODEL),
-            "urgency": urgency,
-            "urgency_confidence": urgency_conf,
-            "support_pathway": pathway,
-            "pathway_confidence": pathway_conf,
-            "immediate_danger_p": round(danger_p, 3),
-            "needs_review_p": round(review_p, 3),
-            "usage": payload.get("usage", {}),
+            "jev_source": "live",
+            "jev_model": model_snapshot,
+            "jev_latency_ms": latency_ms,
+            "pii_redacted": True,
+            "redaction_count": redaction_count,
+            "jev_answers": answers,
+            "urgency": answers["urgency"]["answer"],
+            "urgency_confidence": answers["urgency"]["confidence"],
+            "support_pathway": answers["support_pathway"]["answer"],
+            "pathway_confidence": answers["support_pathway"]["confidence"],
+            "immediate_danger_p": answers["immediate_danger"]["answer"],
+            "needs_review_p": answers["needs_review"]["answer"],
+            "usage": p2.get("usage", p1.get("usage", {})),
         }
-        merged = {
-            "abuse_types": list(base.abuse_types),
-            "threat_detected": base.threat_detected or urgency in ("critical", "high"),
-            "weapon_mentioned": base.weapon_mentioned,
-            "recurring_incident": base.recurring_incident,
-            "stalking_detected": base.stalking_detected,
-            "immediate_danger": danger,
-            "key_indicators": indicators[:10],
-            "summary": base.summary,
-        }
-        return validate_ai_output(merged)
+        return base
 
 
-def verify_live(narrative: str, timeout: int = 15) -> dict:
-    """Live-key verification helper (used by /api/ai/verify + calibration
-    script). Returns provider meta + scored level WITHOUT touching the DB.
-    Raises RuntimeError with a human-readable message on any failure."""
+def verify_live(narrative: str, reporter_type: str = "victim") -> dict:
+    """Live-key verification helper (used by /api/ai/verify). No DB writes."""
+    from .review_rules import evaluate_review_routing
+    from ..config import JEV_MIN_CONFIDENCE, jev_credentials
     from ..risk_engine import calculate_risk
 
     provider = JevProvider()
-    ai = provider.analyze(narrative)
+    ai = provider.analyze(narrative, reporter_type=reporter_type)
     if not provider.last_meta.get("live"):
         raise RuntimeError("Jev key not configured — running offline path")
     score, level, reasons = calculate_risk(ai)
-    return {"score": score, "level": level, "reasons": reasons,
-            "meta": provider.last_meta,
-            "indicators": ai.key_indicators}
+    meta = provider.last_meta
+    needs_review, review_reasons, attention_flag = evaluate_review_routing(
+        narrative=narrative,
+        jev_source=meta["jev_source"],
+        jev_answers=meta["jev_answers"],
+        local_immediate_danger=ai.immediate_danger,
+        local_weapon=ai.weapon_mentioned,
+        risk_band=level,
+        ai_available=True,
+        jev_configured=bool(jev_credentials()[0]),
+        min_confidence=JEV_MIN_CONFIDENCE,
+    )
+    return {
+        "score": score,
+        "level": level,
+        "reasons": reasons,
+        "indicators": ai.key_indicators,
+        "jev_answers": meta["jev_answers"],
+        "jev_model": meta["jev_model"],
+        "jev_source": meta["jev_source"],
+        "jev_latency_ms": meta["jev_latency_ms"],
+        "needs_review": needs_review,
+        "review_reasons": review_reasons,
+        "attention_flag": attention_flag,
+        "pii_redacted": meta["pii_redacted"],
+        "meta": meta,
+    }

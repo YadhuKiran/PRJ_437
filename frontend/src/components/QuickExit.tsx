@@ -5,6 +5,12 @@ import { LogOut } from 'lucide-react';
 export default function QuickExit() {
   function exit() {
     try {
+      localStorage.clear();
+      sessionStorage.clear();
+    } catch {
+      // ignore storage errors in restricted contexts
+    }
+    try {
       window.location.replace('https://www.google.com');
     } catch {
       window.location.href = 'https://www.google.com';

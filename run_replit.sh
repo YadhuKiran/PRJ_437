@@ -35,12 +35,13 @@ fi
 
 cd backend || { echo "FATAL: backend/ directory not found from $(pwd)"; exit 1; }
 
-# Ephemeral demo secret per boot (takes precedence over backend/.env defaults).
-if [ -z "${JWT_SECRET:-}" ]; then
-  export JWT_SECRET="$($PYBIN -c 'import secrets;print(secrets.token_hex(32))')"
+# Ephemeral demo secret + demo seeding only when NOT in production.
+if [ "${ENV:-}" != "production" ] && [ "${ENV:-}" != "prod" ]; then
+  if [ -z "${JWT_SECRET:-}" ]; then
+    export JWT_SECRET="$($PYBIN -c 'import secrets;print(secrets.token_hex(32))')"
+  fi
+  export SEED_DEMO=1
 fi
-# Seed staff accounts + canonical demo case (SR-45012, 85/100 HIGH).
-export SEED_DEMO=1
 
 # Install deps only if imports are missing (Replit caches site-packages).
 if ! $PYBIN -c "import fastapi, uvicorn, sqlalchemy, pydantic, dotenv, jwt" 2>/dev/null; then
@@ -75,8 +76,12 @@ else
   echo "--- backend deps already present, skipping pip install ---"
 fi
 
-echo "--- seeding demo data ---"
-$PYBIN -m app.seed || echo "WARN: seed step failed (continuing — API can still boot)"
+if [ "${ENV:-}" != "production" ] && [ "${ENV:-}" != "prod" ]; then
+  echo "--- seeding demo data ---"
+  $PYBIN -m app.seed || echo "WARN: seed step failed (continuing — API can still boot)"
+else
+  echo "--- ENV=$ENV: skipping demo seed ---"
+fi
 
 echo "--- serving on 0.0.0.0:$PORT (public victim flow: / ) ---"
 exec $PYBIN -m uvicorn app.main:app --host 0.0.0.0 --port "$PORT"

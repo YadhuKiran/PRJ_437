@@ -42,8 +42,8 @@ export default function Landing({ go }: { go: (v: PublicView) => void }) {
         <BentoCard span="span-4" className="navy" label="Emergency help">
           <PhoneCall size={22} aria-hidden="true" />
           <h3 className="card-title" style={{ marginTop: 8 }}>In immediate danger?</h3>
-          <p className="card-sub">Call your local emergency number now (e.g. 911 / 112).</p>
-          <a className="btn secondary" href="tel:911">Call 911</a>
+          <p className="card-sub">This platform is not an emergency service. Call your local emergency number now (e.g. 112 / 911).</p>
+          <a className="btn secondary" href="tel:112">Call 112 / 911</a>
         </BentoCard>
       </BentoGrid>
     </div>

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from ..database import get_db
@@ -6,12 +6,23 @@ from ..models import User
 from ..schemas import RegisterIn, LoginIn, TokenOut
 from ..auth import create_user, verify_password, create_token, get_current_user, require_roles, change_password
 from ..audit import audit
+from ..rate_limit import (
+    get_client_ip,
+    check_login_allowed,
+    record_login_failure,
+    record_login_success,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
 class PasswordChangeIn(BaseModel):
     old_password: str = ""
+    new_password: str = ""
+
+
+class AdminPasswordResetIn(BaseModel):
+    username: str
     new_password: str = ""
 
 
@@ -50,10 +61,14 @@ def create_staff(body: RegisterIn, admin: User = Depends(require_roles("admin"))
 
 
 @router.post("/login", response_model=TokenOut)
-def login(body: LoginIn, db: Session = Depends(get_db)):
+def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
+    ip = get_client_ip(request)
+    check_login_allowed(ip, body.username)
     user = db.query(User).filter(User.username == body.username).first()
     if not user or not verify_password(body.password, user):
+        record_login_failure(ip, body.username)
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    record_login_success(ip, body.username)
     audit(db, "login", actor_id=user.id, actor_role=user.role, details={"username": user.username})
     return TokenOut(access_token=create_token(user), role=user.role, username=user.username)
 
@@ -78,3 +93,27 @@ def change_my_password(body: PasswordChangeIn, user: User = Depends(get_current_
     audit(db, "password_changed", actor_id=user.id, actor_role=user.role,
           details={"username": user.username})
     return {"ok": True}
+
+
+@router.post("/admin/reset-password", response_model=dict)
+def admin_reset_password(
+    body: AdminPasswordResetIn,
+    admin: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+):
+    """Admin-initiated staff password reset. Never logs passwords."""
+    import secrets
+    from ..auth import hash_password
+
+    if len(body.new_password or "") < 8:
+        raise HTTPException(status_code=400, detail="New password must be at least 8 characters")
+    target = db.query(User).filter(User.username == body.username).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found")
+    salt = secrets.token_hex(16)
+    target.salt = salt
+    target.password_hash = hash_password(body.new_password, salt)
+    db.commit()
+    audit(db, "admin_password_reset", actor_id=admin.id, actor_role=admin.role,
+          details={"target_username": target.username})
+    return {"ok": True, "username": target.username}

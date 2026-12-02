@@ -70,6 +70,36 @@ class TestRiskEngine(unittest.TestCase):
         self.assertLessEqual(score, 29)
         self.assertEqual(level, "LOW")
 
+    def test_mock_negation_and_hindi(self):
+        neg = MockProvider().analyze("He never threatened me and has no weapon. I need counselling.")
+        self.assertFalse(neg.threat_detected)
+        self.assertFalse(neg.weapon_mentioned)
+        score, level, _ = calculate_risk(neg)
+        self.assertEqual(level, "LOW")
+
+        hi = MockProvider().analyze("Usne mujhe maara aur jaan se maarne ki dhamki di, chaku dikhaya.")
+        self.assertTrue(hi.threat_detected)
+        self.assertTrue(hi.weapon_mentioned)
+        hi_score, hi_level, _ = calculate_risk(hi)
+        self.assertEqual(hi_level, "HIGH")
+        self.assertGreaterEqual(hi_score, 60)
+
+    def test_validator_clamps_malformed_output(self):
+        from app.ai.validator import validate_ai_output
+
+        out = validate_ai_output({
+            "abuse_types": ["physical violence", "unknown_type", 123],
+            "threat_detected": 1,
+            "key_indicators": [f"ind_{i}" for i in range(20)],
+            "summary": "",
+        })
+        self.assertEqual(out.abuse_types, ["physical violence"])
+        self.assertTrue(out.threat_detected)
+        self.assertEqual(len(out.key_indicators), 10)
+        self.assertEqual(out.summary, "not mentioned")
+        with self.assertRaises(ValueError):
+            validate_ai_output("not-a-dict")  # type: ignore[arg-type]
+
 
 if __name__ == "__main__":
     unittest.main()

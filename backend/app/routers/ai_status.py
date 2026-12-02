@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from typing import Optional
 from ..auth import require_roles
 from ..models import User
-from ..config import AI_PROVIDER, JEV_MODEL, jev_credentials
+from ..config import AI_PROVIDER, JEV_MODEL, JEV_MIN_CONFIDENCE, jev_credentials
 
 router = APIRouter(prefix="/api/ai", tags=["ai-status"])
 
@@ -34,11 +34,19 @@ def ai_status(staff: User = Depends(require_roles("admin", "case_handler", "view
     hint = ""
     if key:
         hint = (key[:7] + "…") if len(key) > 10 else "set"
+    h_lower = (host or "").lower()
+    is_local = any(
+        tok in h_lower
+        for tok in ("localhost", "127.0.0.1", "0.0.0.0", "ollama", ":11434", "10.", "192.168.", "172.16.", "172.17.", "172.18.", "172.19.")
+    )
     return {
         "provider": AI_PROVIDER,
         "model": JEV_MODEL,
+        "model_snapshot": JEV_MODEL,
+        "min_confidence": JEV_MIN_CONFIDENCE,
         "jev_configured": configured,
         "jev_host": host,
+        "privacy_mode": "Self-hosted decision model" if is_local else "Cloud",
         "key_hint": hint,
         "offline_safe": True,
         "note": "Set JEV_API_KEY (TypeSafe) or JEV_AGENT_KEY (free, jev-agent.com/api-access) in Replit Secrets for live triage. Without a key the demo runs the offline-safe path.",
@@ -62,6 +70,14 @@ def ai_verify(body: VerifyIn, staff: User = Depends(require_roles("admin", "case
         "level": result["level"],
         "reasons": result["reasons"],
         "indicators": result["indicators"],
+        "jev_answers": result["jev_answers"],
+        "jev_model": result["jev_model"],
+        "jev_source": result["jev_source"],
+        "jev_latency_ms": result["jev_latency_ms"],
+        "needs_review": result["needs_review"],
+        "review_reasons": result["review_reasons"],
+        "attention_flag": result["attention_flag"],
+        "pii_redacted": result["pii_redacted"],
         "meta": result["meta"],
         "narrative_chars": len(narrative),
     }
