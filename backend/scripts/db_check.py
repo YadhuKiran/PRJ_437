@@ -26,6 +26,8 @@ EXPECTED_TABLES = {
     "consent_records",
     "referrals",
     "case_messages",
+    "case_links",
+    "eval_runs",
     "audit_logs",
 }
 

@@ -31,13 +31,13 @@ export default function TopNavigation({
 
   const isAdmin = localStorage.getItem('role') === 'admin';
   const staffLinks: StaffView[] = isAdmin
-    ? ['dashboard', 'cases', 'team', 'insights', 'inspector', 'audit', 'security', 'resources']
+    ? ['dashboard', 'cases', 'team', 'insights', 'evaluation', 'inspector', 'audit', 'security', 'resources']
     : ['dashboard', 'cases', 'audit', 'security', 'resources'];
   const labels: Record<View, string> = {
     home: t(lang, 'home'), report: t(lang, 'report'), track: t(lang, 'track'),
     resources: t(lang, 'resources'), privacy: t(lang, 'privacy_terms'),
     dashboard: 'Dashboard', cases: 'Triage queue', team: 'Team', insights: 'Insights',
-    inspector: 'Data inspector', audit: 'Audit logs', security: 'Security & AI',
+    evaluation: 'Evaluation', inspector: 'Data inspector', audit: 'Audit logs', security: 'Security & AI',
   };
 
   return (

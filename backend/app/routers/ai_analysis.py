@@ -4,6 +4,7 @@ GET  /api/reports/{id}/ai-analysis  — retrieve analysis (admin, case_handler, 
 POST /api/reports/{id}/override-risk — human override (case_handler, admin)
 """
 import datetime
+import hashlib
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from ..database import get_db
@@ -14,12 +15,14 @@ from ..auth import require_roles
 from ..audit import audit
 from ..ai.base import get_provider
 from ..ai.fallback import fallback_analysis
+from ..ai.redactor import redact_pii_with_counts
 from ..ai.review_rules import evaluate_review_routing
 from ..config import JEV_MIN_CONFIDENCE, jev_credentials
 from ..lifecycle import compute_sla_due, final_band, record_event, require_case_owner_or_admin
 from ..risk_engine import calculate_risk
 
 router = APIRouter(prefix="/api/reports", tags=["ai-analysis"])
+RULES_VERSION = "1.0.0"
 
 
 def _to_out(a: RiskAssessment, case_id: str) -> dict:
@@ -48,6 +51,11 @@ def _to_out(a: RiskAssessment, case_id: str) -> dict:
         "review_reasons": a.review_reasons or [],
         "attention_flag": bool(a.attention_flag) if a.attention_flag is not None else False,
         "stale": bool(a.stale) if a.stale is not None else False,
+        "input_sha256": a.input_sha256,
+        "redaction_counts": a.redaction_counts or {},
+        "rules_version": a.rules_version or RULES_VERSION,
+        "thresholds": a.thresholds or {},
+        "trace": a.trace or [],
         "pii_redacted": True,
         "human_override": a.human_override,
         "override_reason": a.override_reason,
@@ -127,6 +135,44 @@ def generate_analysis(report_id: int, staff: User = Depends(require_roles("admin
         jev_configured=jev_configured,
         min_confidence=JEV_MIN_CONFIDENCE,
     )
+    redacted_text, red_total, red_counts = redact_pii_with_counts(r.description or "")
+    input_sha256 = jev_meta.get("input_sha256") or hashlib.sha256(redacted_text.encode("utf-8")).hexdigest()
+    redaction_counts = jev_meta.get("redaction_counts") or red_counts
+    thresholds = {
+        "min_confidence": JEV_MIN_CONFIDENCE,
+        "attention_danger_p": 0.6,
+        "link_suggest_p": 0.7,
+    }
+    trace = [
+        {
+            "step": "local_extraction",
+            "source": "local_rules",
+            "detail": f"Extracted {len(ai.abuse_types)} abuse types, {len(ai.key_indicators)} indicators",
+        },
+        {
+            "step": "redaction",
+            "source": "local_rules",
+            "detail": f"Redacted {red_total} PII tokens",
+            "counts": redaction_counts,
+        },
+        {
+            "step": "jev_questions",
+            "source": jev_source,
+            "model": jev_model,
+            "latency_ms": jev_latency_ms,
+            "detail": f"{len(jev_answers)} structured questions answered ({jev_source})",
+        },
+        {
+            "step": "deterministic_score",
+            "source": "risk_engine",
+            "detail": f"Score {score}/100 ({level}) from {len(reasons)} reasons",
+        },
+        {
+            "step": "review_rules",
+            "source": "review_rules",
+            "detail": f"needs_review={needs_review}, attention_flag={attention_flag} ({len(review_reasons)} reasons)",
+        },
+    ]
     row = db.query(RiskAssessment).filter(RiskAssessment.report_id == r.id).first()
     payload = {
         "risk_score": score,
@@ -152,6 +198,11 @@ def generate_analysis(report_id: int, staff: User = Depends(require_roles("admin
         "review_reasons": review_reasons,
         "attention_flag": attention_flag,
         "stale": False,
+        "input_sha256": input_sha256,
+        "redaction_counts": redaction_counts,
+        "rules_version": RULES_VERSION,
+        "thresholds": thresholds,
+        "trace": trace,
     }
     if not row:
         row = RiskAssessment(report_id=r.id, **payload)
@@ -185,6 +236,11 @@ def generate_analysis(report_id: int, staff: User = Depends(require_roles("admin
     try:
         from ..ai.extractor import persist_extracted_fields
         persist_extracted_fields(db, r, jev_answers=jev_answers if isinstance(jev_answers, dict) else None)
+    except Exception:
+        pass
+    try:
+        from ..ai.case_linker import suggest_case_links
+        suggest_case_links(db, r)
     except Exception:
         pass
     audit(db, "ai_analysis_generated", actor_id=staff.id, actor_role=staff.role, report_id=r.id,
@@ -228,6 +284,13 @@ def override_risk(report_id: int, body: OverrideIn,
     row.override_reason = body.reason.strip()
     row.override_by = staff.id
     row.override_at = datetime.datetime.utcnow()
+    cur_trace = list(row.trace or [])
+    cur_trace.append({
+        "step": "human_override",
+        "source": "staff",
+        "detail": f"Human override set to {level}",
+    })
+    row.trace = cur_trace
     r.sla_due_at = compute_sla_due(r.created_at, final_band(row))
     db.commit()
     db.refresh(row)

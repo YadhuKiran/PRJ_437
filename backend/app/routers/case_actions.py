@@ -10,7 +10,10 @@ from ..audit import audit
 from ..auth import require_roles
 from ..database import get_db
 from ..lifecycle import mark_first_response_if_owner, record_event, require_case_owner_or_admin
-from ..models import CaseMessage, CaseTask, ConsentRecord, InfoRequest, Report, ReportField, ReportRevision, User
+from ..models import (
+    CaseLink, CaseMessage, CaseTask, ConsentRecord, InfoRequest,
+    Report, ReportField, ReportRevision, RiskAssessment, User,
+)
 
 router = APIRouter(tags=["case-actions"])
 
@@ -452,3 +455,142 @@ def re_extract_fields(
     audit(db, "fields_re_extracted", actor_id=staff.id, actor_role=staff.role, report_id=r.id,
           details={"case_id": r.case_id, "count": len(rows)})
     return [_field_out(rf) for rf in rows]
+
+
+@router.post("/api/reports/{report_id}/acknowledge-messages", response_model=dict)
+def acknowledge_messages(
+    report_id: int,
+    staff: User = Depends(require_roles("admin", "case_handler")),
+    db: Session = Depends(get_db),
+):
+    r = _report_or_404(db, report_id)
+    require_case_owner_or_admin(r, staff)
+    r.message_attention = False
+    db.commit()
+    record_event(db, r.id, "message_attention_acknowledged", actor_id=staff.id, meta={})
+    audit(db, "message_attention_acknowledged", actor_id=staff.id, actor_role=staff.role, report_id=r.id,
+          details={"case_id": r.case_id})
+    return {"id": r.id, "message_attention": False}
+
+
+class SupportCardIn(BaseModel):
+    pathway: Optional[str] = None
+
+
+@router.post("/api/reports/{report_id}/share-support-card", response_model=dict)
+def share_support_card(
+    report_id: int,
+    body: SupportCardIn = SupportCardIn(),
+    staff: User = Depends(require_roles("admin", "case_handler")),
+    db: Session = Depends(get_db),
+):
+    from ..support_cards import build_support_card
+
+    r = _report_or_404(db, report_id)
+    require_case_owner_or_admin(r, staff)
+    pathway = (body.pathway or "").strip().lower()
+    if not pathway:
+        ra = db.query(RiskAssessment).filter(RiskAssessment.report_id == r.id).first()
+        if ra and isinstance(ra.jev_answers, dict):
+            pathway = str((ra.jev_answers.get("support_pathway") or {}).get("answer") or "general")
+    card = build_support_card(pathway or "general")
+    msg = CaseMessage(
+        report_id=r.id,
+        sender="staff",
+        message_type="resource_card",
+        body=json.dumps(card),
+    )
+    db.add(msg)
+    r.message_attention = False
+    mark_first_response_if_owner(r, staff)
+    db.commit()
+    db.refresh(msg)
+    record_event(db, r.id, "support_card_shared", actor_id=staff.id, meta={"pathway": card["pathway"], "message_id": msg.id})
+    audit(db, "support_card_shared", actor_id=staff.id, actor_role=staff.role, report_id=r.id,
+          details={"case_id": r.case_id, "pathway": card["pathway"], "message_id": msg.id})
+    return {
+        "id": msg.id,
+        "report_id": msg.report_id,
+        "sender": msg.sender,
+        "message_type": msg.message_type,
+        "body": msg.body,
+        "created_at": msg.created_at.isoformat() if msg.created_at else "",
+    }
+
+
+class LinkPatchIn(BaseModel):
+    status: str  # confirmed | dismissed
+
+
+@router.get("/api/reports/{report_id}/links", response_model=list)
+def list_case_links(
+    report_id: int,
+    staff: User = Depends(require_roles("admin", "case_handler")),
+    db: Session = Depends(get_db),
+):
+    from ..lifecycle import final_band
+
+    r = _report_or_404(db, report_id)
+    require_case_owner_or_admin(r, staff)
+    rows = (
+        db.query(CaseLink)
+        .filter((CaseLink.report_a == r.id) | (CaseLink.report_b == r.id))
+        .order_by(CaseLink.probability.desc(), CaseLink.id.desc())
+        .all()
+    )
+    if not rows:
+        return []
+    other_ids = [lnk.report_b if lnk.report_a == r.id else lnk.report_a for lnk in rows]
+    others = {rep.id: rep for rep in db.query(Report).filter(Report.id.in_(other_ids)).all()}
+    ras = {a.report_id: a for a in db.query(RiskAssessment).filter(RiskAssessment.report_id.in_(other_ids)).all()}
+    users = {u.id: u.username for u in db.query(User).all()}
+    out = []
+    for lnk in rows:
+        oid = lnk.report_b if lnk.report_a == r.id else lnk.report_a
+        o = others.get(oid)
+        if not o:
+            continue
+        out.append({
+            "id": lnk.id,
+            "other_report_id": o.id,
+            "other_case_id": o.case_id,
+            "other_band": final_band(ras.get(o.id)),
+            "other_status": o.status,
+            "other_owner": users.get(o.assigned_to) if o.assigned_to else None,
+            "source": lnk.source,
+            "probability": lnk.probability,
+            "status": lnk.status,
+            "created_at": lnk.created_at.isoformat() if lnk.created_at else "",
+        })
+    return out
+
+
+@router.patch("/api/reports/{report_id}/links/{lid}", response_model=dict)
+def update_case_link(
+    report_id: int,
+    lid: int,
+    body: LinkPatchIn,
+    staff: User = Depends(require_roles("admin", "case_handler")),
+    db: Session = Depends(get_db),
+):
+    r = _report_or_404(db, report_id)
+    require_case_owner_or_admin(r, staff)
+    lnk = (
+        db.query(CaseLink)
+        .filter(CaseLink.id == lid, (CaseLink.report_a == r.id) | (CaseLink.report_b == r.id))
+        .first()
+    )
+    if not lnk:
+        raise HTTPException(status_code=404, detail="Case link not found")
+    st = (body.status or "").strip().lower()
+    if st not in ("confirmed", "dismissed"):
+        raise HTTPException(status_code=400, detail="status must be confirmed or dismissed")
+    lnk.status = st
+    lnk.decided_by = staff.id
+    lnk.decided_at = datetime.datetime.utcnow()
+    db.commit()
+    db.refresh(lnk)
+    record_event(db, r.id, "case_link_updated", actor_id=staff.id, meta={"link_id": lnk.id, "status": st})
+    audit(db, "case_link_updated", actor_id=staff.id, actor_role=staff.role, report_id=r.id,
+          details={"case_id": r.case_id, "link_id": lnk.id, "status": st})
+    return {"id": lnk.id, "status": lnk.status}

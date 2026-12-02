@@ -13,35 +13,39 @@ _NAME_RE = re.compile(
 )
 
 
+def redact_pii_with_counts(text: str) -> tuple[str, int, dict[str, int]]:
+    """Redact PII and return (redacted_text, total_count, per_type_counts)."""
+    if not text:
+        return "", 0, {"email": 0, "url": 0, "id_number": 0, "phone": 0, "pin_code": 0, "name": 0}
+    counts = {"email": 0, "url": 0, "id_number": 0, "phone": 0, "pin_code": 0, "name": 0}
+
+    def _sub(key: str, pattern: re.Pattern, repl: str, s: str) -> str:
+        s_new, n = pattern.subn(repl, s)
+        counts[key] += n
+        return s_new
+
+    out = text
+    out = _sub("email", _EMAIL_RE, "[EMAIL]", out)
+    out = _sub("url", _URL_RE, "[URL]", out)
+    out = _sub("id_number", _AADHAAR_RE, "[ID_NUMBER]", out)
+    out = _sub("phone", _PHONE_RE, "[PHONE]", out)
+    out = _sub("pin_code", _PIN_RE, "[PIN_CODE]", out)
+
+    def _name_repl(m: re.Match) -> str:
+        counts["name"] += 1
+        return f"{m.group(1)} [NAME]"
+
+    out = _NAME_RE.sub(_name_repl, out)
+    return out, sum(counts.values()), counts
+
+
 def redact_pii(text: str) -> tuple[str, int]:
     """Redact PII (emails, URLs, 12-digit IDs, phones, 6-digit PINs, names).
 
     Returns (redacted_text, replacement_count).
     """
-    if not text:
-        return "", 0
-    count = 0
-
-    def _sub(pattern: re.Pattern, repl: str, s: str) -> str:
-        nonlocal count
-        s_new, n = pattern.subn(repl, s)
-        count += n
-        return s_new
-
-    out = text
-    out = _sub(_EMAIL_RE, "[EMAIL]", out)
-    out = _sub(_URL_RE, "[URL]", out)
-    out = _sub(_AADHAAR_RE, "[ID_NUMBER]", out)
-    out = _sub(_PHONE_RE, "[PHONE]", out)
-    out = _sub(_PIN_RE, "[PIN_CODE]", out)
-
-    def _name_repl(m: re.Match) -> str:
-        nonlocal count
-        count += 1
-        return f"{m.group(1)} [NAME]"
-
-    out = _NAME_RE.sub(_name_repl, out)
-    return out, count
+    out, total, _ = redact_pii_with_counts(text)
+    return out, total
 
 
 def redact_text(text: str) -> str:

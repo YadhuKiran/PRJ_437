@@ -61,12 +61,26 @@ def get_current_user(
 ) -> User:
     try:
         payload = jwt.decode(creds.credentials, JWT_SECRET, algorithms=["HS256"])
-        user = db.query(User).filter(User.id == payload["uid"]).first()
-        if not user:
-            raise ValueError("unknown user")
-        return user
-    except Exception:
+        uid = payload["uid"]
+    except (jwt.PyJWTError, KeyError, ValueError, TypeError):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+
+    try:
+        user = db.query(User).filter(User.id == uid).first()
+    except Exception:
+        # Retry once in case a pooled Neon/Postgres connection was recycled mid-request.
+        try:
+            db.rollback()
+            user = db.query(User).filter(User.id == uid).first()
+        except Exception:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Database temporarily unavailable. Please retry.",
+            )
+
+    if not user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+    return user
 
 
 def require_roles(*roles: str):

@@ -15,6 +15,7 @@ from app.config import DATABASE_URL  # noqa: E402
 from app.database import (  # noqa: E402
     Base,
     engine,
+    ensure_case_message_columns,
     ensure_report_columns,
     ensure_risk_assessment_columns,
     ensure_user_columns,
@@ -33,6 +34,8 @@ EXPECTED_TABLES = {
     "consent_records",
     "referrals",
     "case_messages",
+    "case_links",
+    "eval_runs",
     "audit_logs",
 }
 
@@ -52,6 +55,7 @@ def main() -> int:
         ensure_user_columns()
         ensure_report_columns()
         ensure_risk_assessment_columns()
+        ensure_case_message_columns()
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
     except Exception as exc:

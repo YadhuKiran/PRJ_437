@@ -19,6 +19,7 @@ const NEXT_STEPS = [
 interface MsgItem {
   id: number;
   sender: string;
+  message_type?: string;
   body: string;
   created_at: string;
 }
@@ -407,7 +408,26 @@ export default function TrackReport({
                     <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--navy-800)' }}>
                       {m.sender === 'staff' ? 'Caseworker' : 'You'} · {m.created_at?.slice(0, 16).replace('T', ' ')}
                     </div>
-                    <div style={{ marginTop: 4, whiteSpace: 'pre-wrap' }}>{m.body}</div>
+                    {m.message_type === 'resource_card' ? (() => {
+                      try {
+                        const card = JSON.parse(m.body);
+                        return (
+                          <div style={{ marginTop: 6, padding: 10, borderRadius: 8, background: '#ffffff', border: '1px solid var(--line)' }}>
+                            <strong>{card.title}</strong>
+                            <p className="card-sub" style={{ margin: '4px 0 8px' }}>{card.note}</p>
+                            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13 }}>
+                              {(card.resources || []).map((res: { name: string; detail: string }) => (
+                                <li key={res.name}><strong>{res.name}:</strong> {res.detail}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        );
+                      } catch {
+                        return <div style={{ marginTop: 4, whiteSpace: 'pre-wrap' }}>{m.body}</div>;
+                      }
+                    })() : (
+                      <div style={{ marginTop: 4, whiteSpace: 'pre-wrap' }}>{m.body}</div>
+                    )}
                   </li>
                 ))}
               </ul>

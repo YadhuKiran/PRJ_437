@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api } from '../api';
+import { API, api, authHeaders } from '../api';
 import { EmptyState, SkeletonGrid, ErrorCard, RiskBadge, StatusBadge } from '../components/ui';
 import type { ReportItem } from '../types';
 
@@ -28,14 +28,28 @@ export default function Cases({
   useEffect(() => { setTab(initialTab); setPage(1); }, [initialTab]);
   const [statusFilter, setStatusFilter] = useState('');
   const [levelFilter, setLevelFilter] = useState('');
+  const [sortBy, setSortBy] = useState<'priority' | 'risk'>('priority');
   const [items, setItems] = useState<ReportItem[] | null>(null);
   const [error, setError] = useState('');
+  const [reloadTick, setReloadTick] = useState(0);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [total, setTotal] = useState(0);
   const PAGE_SIZE = 15;
   const role = localStorage.getItem('role');
   const canClaim = role === 'admin' || role === 'case_handler';
+
+  async function exportCaseload(ext: 'csv' | 'xlsx') {
+    const res = await fetch(`${API}/api/staff/me/caseload.${ext}`, { headers: authHeaders() });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `caseload.${ext}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   async function claimAndOpen(e: React.MouseEvent, id: number) {
     e.stopPropagation();
@@ -49,6 +63,7 @@ export default function Cases({
 
   useEffect(() => {
     let alive = true;
+    setError('');
     setItems(null);
     const params = new URLSearchParams({ page: String(page), page_size: String(PAGE_SIZE) });
     if (tab === 'unassigned') params.set('assigned', 'unassigned');
@@ -58,6 +73,7 @@ export default function Cases({
     else if (tab === 'follow_up_due') params.set('follow_up_due', 'true');
     if (statusFilter) params.set('status', statusFilter);
     if (levelFilter) params.set('level', levelFilter);
+    if (sortBy === 'priority') params.set('sort', 'priority');
 
     api(`/api/reports?${params.toString()}`)
       .then((r) => {
@@ -67,16 +83,18 @@ export default function Cases({
         setTotal(Array.isArray(r) ? list.length : (r.total ?? list.length));
         setPages(Array.isArray(r) ? 1 : (r.pages ?? 1));
       })
-      .catch(() => { if (alive) setError('Unable to load triage queue. Please try again.'); });
+      .catch((e: unknown) => {
+        if (alive) setError(e instanceof Error ? e.message : 'Unable to load triage queue. Please try again.');
+      });
     return () => { alive = false; };
-  }, [tab, statusFilter, levelFilter, page]);
+  }, [tab, statusFilter, levelFilter, sortBy, page, reloadTick]);
 
   function selectTab(next: QueueTab) {
     setTab(next);
     setPage(1);
   }
 
-  if (error) return <ErrorCard title="Unable to load triage queue." body={error} onRetry={() => window.location.reload()} />;
+  if (error) return <ErrorCard title="Unable to load triage queue." body={error} onRetry={() => setReloadTick((n) => n + 1)} />;
 
   const tabs: { id: QueueTab; label: string }[] = [
     { id: 'unassigned', label: 'Unassigned' },
@@ -89,8 +107,20 @@ export default function Cases({
 
   return (
     <div className="fade-in">
-      <h2 style={{ fontSize: 'var(--fs-section)', color: 'var(--navy-900)' }}>Triage Queue</h2>
-      <p className="card-sub">{total} case{total === 1 ? '' : 's'} · sorted by risk score, highest first.</p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+        <div>
+          <h2 style={{ fontSize: 'var(--fs-section)', color: 'var(--navy-900)', margin: 0 }}>Triage Queue</h2>
+          <p className="card-sub">
+            {total} case{total === 1 ? '' : 's'} · sorted by {sortBy === 'priority' ? 'priority score' : 'risk score'}, highest first.
+          </p>
+        </div>
+        {canClaim && (
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="button" className="btn secondary" onClick={() => exportCaseload('csv')}>Export my caseload (CSV)</button>
+            <button type="button" className="btn ghost" onClick={() => exportCaseload('xlsx')}>XLSX</button>
+          </div>
+        )}
+      </div>
 
       <div className="tab-bar" role="tablist" aria-label="Triage queue views">
         {tabs.map((t) => (
@@ -132,6 +162,17 @@ export default function Cases({
           <option value="MEDIUM">MEDIUM</option>
           <option value="LOW">LOW</option>
         </select>
+
+        <label className="sr-only" htmlFor="tq-sort">Sort by</label>
+        <select
+          id="tq-sort"
+          value={sortBy}
+          onChange={(e) => { setSortBy(e.target.value as 'priority' | 'risk'); setPage(1); }}
+          style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid var(--line)' }}
+        >
+          <option value="priority">Sort: Priority</option>
+          <option value="risk">Sort: Risk score</option>
+        </select>
       </div>
 
       {!items ? (
@@ -172,8 +213,20 @@ export default function Cases({
                   >
                     <td>
                       <strong>{r.case_id}</strong>
+                      {r.priority_score != null && (
+                        <span
+                          className="card-sub"
+                          title={(r.priority_reasons || []).join(' · ')}
+                          style={{ marginLeft: 6, fontSize: 12, fontVariantNumeric: 'tabular-nums', cursor: 'help' }}
+                        >
+                          P{Math.round(r.priority_score)} (why)
+                        </span>
+                      )}
                       {r.reporter_updated && (
                         <div><span className="sla-chip soon" style={{ marginTop: 4 }}>Updated by reporter</span></div>
+                      )}
+                      {r.message_attention && (
+                        <div><span className="sla-chip overdue" style={{ marginTop: 4 }}>New message: urgent</span></div>
                       )}
                     </td>
                     <td><RiskBadge level={r.final_level || r.risk_level} score={r.risk_score} /></td>

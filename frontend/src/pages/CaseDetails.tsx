@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, CheckCircle2, Activity, ShieldAlert, UserPlus } from 'lucide-react';
-import { api } from '../api';
+import { ArrowLeft, CheckCircle2, Activity, ShieldAlert, UserPlus, Download } from 'lucide-react';
+import { API, api, authHeaders } from '../api';
 import { BentoGrid, BentoCard, Eyebrow, RiskBadge, StatusBadge, SkeletonGrid, ErrorCard, ScoreBar } from '../components/ui';
 import type {
   Analysis,
   CaseEventItem,
+  CaseLinkItem,
   CaseMessageItem,
   CaseNoteItem,
   CaseTaskItem,
@@ -76,6 +77,7 @@ interface Detail {
   loc_lon_coarse?: number | null;
   loc_kind?: string;
   has_precise_location?: boolean;
+  message_attention?: boolean;
   auto_assign_meta?: {
     rule?: string;
     open_count?: number;
@@ -98,9 +100,12 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
   const [infoRequests, setInfoRequests] = useState<InfoRequestItem[]>([]);
   const [revisions, setRevisions] = useState<RevisionItem[]>([]);
   const [fields, setFields] = useState<ReportFieldItem[]>([]);
+  const [links, setLinks] = useState<CaseLinkItem[]>([]);
+  const [showTrace, setShowTrace] = useState(false);
   const [editingFieldId, setEditingFieldId] = useState<number | null>(null);
   const [editFieldVal, setEditFieldVal] = useState('');
   const [preciseCoords, setPreciseCoords] = useState<string | null>(null);
+  const [exportScope, setExportScope] = useState('shelter');
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
 
@@ -161,6 +166,7 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
       api(`/api/reports/${id}/info-requests`).then((r) => { if (Array.isArray(r)) setInfoRequests(r); }).catch(() => {});
       api(`/api/reports/${id}/revisions`).then((r) => { if (Array.isArray(r)) setRevisions(r); }).catch(() => {});
       api(`/api/reports/${id}/fields`).then((r) => { if (Array.isArray(r)) setFields(r); }).catch(() => {});
+      api(`/api/reports/${id}/links`).then((r) => { if (Array.isArray(r)) setLinks(r); }).catch(() => {});
     }
   }
 
@@ -440,6 +446,67 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
     }
   }
 
+  async function decideLink(lid: number, status: 'confirmed' | 'dismissed') {
+    try {
+      const res = await api(`/api/reports/${id}/links/${lid}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
+      setLinks((prev) => prev.map((l) => (l.id === lid ? { ...l, status: res.status } : l)));
+      showToast(`Link ${status}.`);
+      loadAll();
+    } catch (e: unknown) {
+      showToast(e instanceof Error ? e.message : 'Failed to update link.');
+    }
+  }
+
+  async function acknowledgeMessages() {
+    try {
+      await api(`/api/reports/${id}/acknowledge-messages`, { method: 'POST' });
+      setRep((prev) => (prev ? { ...prev, message_attention: false } : prev));
+      showToast('Message alert acknowledged.');
+      loadAll();
+    } catch (e: unknown) {
+      showToast(e instanceof Error ? e.message : 'Could not acknowledge.');
+    }
+  }
+
+  async function shareSupportCard() {
+    try {
+      const m = await api(`/api/reports/${id}/share-support-card`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
+      setMessages((prev) => [...prev, m]);
+      showToast('Support information shared with reporter.');
+      loadAll();
+    } catch (e: unknown) {
+      showToast(e instanceof Error ? e.message : 'Failed to share support card.');
+    }
+  }
+
+  async function downloadBrief(mode: 'internal' | 'shareable') {
+    const q = mode === 'shareable' ? `mode=shareable&scope=${encodeURIComponent(exportScope)}` : 'mode=internal';
+    try {
+      const res = await fetch(`${API}/api/reports/${id}/export/brief.pdf?${q}`, { headers: authHeaders() });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: 'Export blocked.' }));
+        showToast(err.detail || 'Export failed.');
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${rep?.case_id || 'case'}_${mode}_brief.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${mode} brief (audit logged).`);
+    } catch {
+      showToast('Export failed.');
+    }
+  }
+
   async function updateReferralStatus(rid: number, status: string) {
     try {
       const updated = await api(`/api/reports/${id}/referrals/${rid}`, {
@@ -576,6 +643,7 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
           rel && rel !== 'unknown' ? `Relationship: ${rel.replace(/_/g, ' ')}` : '',
           rec && rec !== 'unknown' ? `Recency: ${rec.replace(/_/g, ' ')}` : '',
           city ? `City: ${city}` : '',
+          ...links.filter((l) => l.status === 'confirmed').map((l) => `Linked: ${l.other_case_id}`),
         ].filter(Boolean);
         if (chips.length === 0) return null;
         return (
@@ -632,6 +700,31 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
                   ))}
                 </select>
               )}
+              <div style={{ display: 'inline-flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginLeft: 8 }}>
+                <button type="button" className="chip" onClick={() => downloadBrief('internal')}>
+                  <Download size={13} aria-hidden="true" /> Case brief (internal)
+                </button>
+                <select
+                  aria-label="Shareable brief consent scope"
+                  value={exportScope}
+                  onChange={(e) => setExportScope(e.target.value)}
+                  style={{ padding: '4px 8px', borderRadius: 8, border: '1px solid var(--line)', fontSize: 12 }}
+                >
+                  <option value="shelter">shelter</option>
+                  <option value="legal">legal</option>
+                  <option value="medical">medical</option>
+                  <option value="other">other</option>
+                  <option value="police">police</option>
+                </select>
+                <button
+                  type="button"
+                  className="chip"
+                  title="Shareable PDF requires granted reporter consent for the selected scope."
+                  onClick={() => downloadBrief('shareable')}
+                >
+                  <Download size={13} aria-hidden="true" /> Case brief (shareable)
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -877,6 +970,32 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
             </BentoCard>
           )}
 
+          {canAct && links.filter((l) => l.status !== 'dismissed').length > 0 && (
+            <BentoCard span="span-12" label="Possible linked reports">
+              <Eyebrow>Possible Linked Reports</Eyebrow>
+              <p className="card-sub">Suggestion only. Confirm with the case owner.</p>
+              <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 8 }}>
+                {links.filter((l) => l.status !== 'dismissed').map((lnk) => (
+                  <li key={lnk.id} style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid var(--line)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                    <div>
+                      <strong>{lnk.other_case_id}</strong> · {lnk.other_band} · {lnk.other_status} · Owner: {lnk.other_owner || 'Unassigned'}{' '}
+                      <span className="card-sub" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                        ({Math.round(lnk.probability * 100)}% · {lnk.source === 'live' ? 'Jev live' : 'Local rules (offline)'})
+                      </span>{' '}
+                      <span className={`sla-chip ${lnk.status === 'confirmed' ? 'ok' : 'soon'}`}>{lnk.status}</span>
+                    </div>
+                    {isOwnerOrAdmin && lnk.status === 'suggested' && (
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button type="button" className="chip" onClick={() => decideLink(lnk.id, 'confirmed')}>Confirm</button>
+                        <button type="button" className="chip" onClick={() => decideLink(lnk.id, 'dismissed')}>Dismiss</button>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </BentoCard>
+          )}
+
           {canAct && revisions.length > 0 && (
             <BentoCard span="span-12" label="Reporter changes">
               <Eyebrow>Changes (Reporter Updates)</Eyebrow>
@@ -1097,6 +1216,38 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
             )}
           </BentoCard>
 
+          {a && (
+            <BentoCard span="span-12" label="Decision trace">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                <button type="button" className="btn ghost" onClick={() => setShowTrace((v) => !v)}>
+                  {showTrace ? 'Hide decision trace' : 'Decision trace'}
+                </button>
+                {a.input_sha256 && (
+                  <button
+                    type="button"
+                    className="chip"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(a.input_sha256?.slice(0, 12) || '');
+                      showToast('Trace ID copied.');
+                    }}
+                  >
+                    Copy trace ID ({a.input_sha256.slice(0, 12)})
+                  </button>
+                )}
+              </div>
+              {showTrace && (
+                <ol style={{ margin: '10px 0 0', paddingLeft: 20, display: 'grid', gap: 6 }}>
+                  {(a.trace || []).map((st, idx) => (
+                    <li key={`${st.step}-${idx}`} style={{ fontSize: 13 }}>
+                      <strong>{st.step.replace(/_/g, ' ')}</strong>{' '}
+                      <span className="sla-chip soon" style={{ fontSize: 11 }}>{st.source}</span> — {st.detail}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </BentoCard>
+          )}
+
           {a && isOwnerOrAdmin && (
             <BentoCard span="span-12" label="Human override">
               <Eyebrow>Human Override</Eyebrow>
@@ -1286,6 +1437,24 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
           <BentoCard span="span-12" label="Reporter messages">
             <Eyebrow>Safe Contact: Reporter Message Thread</Eyebrow>
             <p className="card-sub">Phone/text/email outreach must respect Safe contact flags ({safeChannels}). Portal messages are always safe.</p>
+            {rep.message_attention && (() => {
+              const latestTriaged = [...messages].reverse().find((m) => m.sender === 'reporter' && m.triage_source);
+              const srcLabel = latestTriaged?.triage_source === 'live'
+                ? 'Jev live'
+                : latestTriaged?.triage_source === 'unavailable'
+                  ? 'Unavailable'
+                  : 'Local rules (offline estimate)';
+              return (
+                <div role="note" style={{ padding: '10px 12px', borderRadius: 10, background: '#fef2f2', border: '1px solid #ef4444', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                  <span style={{ fontSize: 13 }}>
+                    <strong>Urgent message triage:</strong> A recent reporter message may indicate new danger. Source: {srcLabel}
+                  </span>
+                  {isOwnerOrAdmin && (
+                    <button type="button" className="chip" onClick={acknowledgeMessages}>Acknowledge</button>
+                  )}
+                </div>
+              );
+            })()}
             {messages.length === 0 ? (
               <p className="card-sub">No messages yet.</p>
             ) : (
@@ -1294,21 +1463,33 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
                   <li key={m.id} style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--card-warm)', border: '1px solid var(--line)' }}>
                     <strong>{m.sender === 'staff' ? 'Staff' : 'Reporter'}</strong>{' '}
                     <span className="card-sub">· {m.created_at?.slice(0, 16).replace('T', ' ')}</span>
-                    <div style={{ whiteSpace: 'pre-wrap', marginTop: 4 }}>{m.body}</div>
+                    {m.triage_urgency && (
+                      <span className={`sla-chip ${m.triage_urgency === 'urgent_safety' ? 'overdue' : 'soon'}`} style={{ marginLeft: 8, fontSize: 11 }}>
+                        {m.triage_urgency.replace(/_/g, ' ')} ({m.triage_source === 'live' ? 'Jev live' : m.triage_source === 'unavailable' ? 'Unavailable' : 'Local rules'})
+                      </span>
+                    )}
+                    {m.message_type === 'resource_card' ? (
+                      <div className="card-sub" style={{ marginTop: 4 }}>Shared support resource card</div>
+                    ) : (
+                      <div style={{ whiteSpace: 'pre-wrap', marginTop: 4 }}>{m.body}</div>
+                    )}
                   </li>
                 ))}
               </ul>
             )}
             {isOwnerOrAdmin && (
-              <form onSubmit={sendMessage} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <input
-                  value={msgBody}
-                  onChange={(e) => setMsgBody(e.target.value)}
-                  placeholder="Write a message to the reporter…"
-                  style={{ flex: '1 1 260px' }}
-                />
-                <button className="btn" type="submit" disabled={!msgBody.trim()}>Send to reporter</button>
-              </form>
+              <div style={{ display: 'grid', gap: 8 }}>
+                <form onSubmit={sendMessage} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <input
+                    value={msgBody}
+                    onChange={(e) => setMsgBody(e.target.value)}
+                    placeholder="Write a message to the reporter…"
+                    style={{ flex: '1 1 260px' }}
+                  />
+                  <button className="btn" type="submit" disabled={!msgBody.trim()}>Send to reporter</button>
+                  <button type="button" className="btn secondary" onClick={shareSupportCard}>Share support information</button>
+                </form>
+              </div>
             )}
           </BentoCard>
         </BentoGrid>

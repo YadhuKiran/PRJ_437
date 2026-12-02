@@ -15,6 +15,12 @@ export async function api(path: string, opts: RequestInit = {}) {
     headers: { 'Content-Type': 'application/json', ...authHeaders(), ...(opts.headers || {}) },
   });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && localStorage.getItem('token') && !path.startsWith('/api/auth/login') && !path.startsWith('/api/auth/register')) {
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    localStorage.removeItem('username');
+    window.dispatchEvent(new CustomEvent('safereport:auth-expired'));
+  }
   if (!res.ok) throw new Error((data as any).detail || `Request failed (${res.status})`);
   return data;
 }

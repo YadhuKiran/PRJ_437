@@ -25,6 +25,9 @@ export interface ReportItem {
   jev_pathway?: string | null;
   follow_up_at?: string | null;
   reporter_updated?: boolean;
+  message_attention?: boolean;
+  priority_score?: number;
+  priority_reasons?: string[];
   analysis_stale?: boolean;
 }
 
@@ -116,9 +119,27 @@ export interface CaseMessageItem {
   id: number;
   report_id: number;
   sender: string;
+  message_type?: string;
   body: string;
+  triage_urgency?: string | null;
+  triage_source?: string | null;
+  triage_confidence?: number | null;
+  triage_flags?: Record<string, number>;
   created_at: string;
   read_at?: string | null;
+}
+
+export interface CaseLinkItem {
+  id: number;
+  other_report_id: number;
+  other_case_id: string;
+  other_band: string;
+  other_status: string;
+  other_owner: string | null;
+  source: string;
+  probability: number;
+  status: 'suggested' | 'confirmed' | 'dismissed';
+  created_at: string;
 }
 
 export interface CaseEventItem {
@@ -156,6 +177,11 @@ export interface Analysis {
   attention_flag?: boolean;
   pii_redacted?: boolean;
   stale?: boolean;
+  input_sha256?: string | null;
+  redaction_counts?: Record<string, number>;
+  rules_version?: string | null;
+  thresholds?: Record<string, number>;
+  trace?: { step: string; source: string; detail: string; model?: string; latency_ms?: number }[];
   human_override: RiskLevel | null;
   override_reason: string | null;
   override_by: number | null;
@@ -173,7 +199,7 @@ export interface AuditEvent {
 }
 
 export type PublicView = 'home' | 'report' | 'track' | 'resources' | 'privacy';
-export type StaffView = 'dashboard' | 'cases' | 'team' | 'insights' | 'inspector' | 'audit' | 'resources' | 'security';
+export type StaffView = 'dashboard' | 'cases' | 'team' | 'insights' | 'evaluation' | 'inspector' | 'audit' | 'resources' | 'security';
 
 export interface PagedReports {
   items: ReportItem[];

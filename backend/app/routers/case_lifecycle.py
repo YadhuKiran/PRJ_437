@@ -291,7 +291,12 @@ def list_messages(
             "id": m.id,
             "report_id": m.report_id,
             "sender": m.sender,
+            "message_type": getattr(m, "message_type", "text") or "text",
             "body": m.body,
+            "triage_urgency": m.triage_urgency,
+            "triage_source": m.triage_source,
+            "triage_confidence": m.triage_confidence,
+            "triage_flags": m.triage_flags or {},
             "created_at": m.created_at.isoformat() if m.created_at else "",
             "read_at": m.read_at.isoformat() if m.read_at else None,
         }
@@ -309,8 +314,9 @@ def send_staff_message(
     r = _get_report_or_404(db, report_id)
     require_case_owner_or_admin(r, staff)
     text = body.body.strip()
-    msg = CaseMessage(report_id=r.id, sender="staff", body=text)
+    msg = CaseMessage(report_id=r.id, sender="staff", message_type="text", body=text)
     db.add(msg)
+    r.message_attention = False
     mark_first_response_if_owner(r, staff)
     db.commit()
     db.refresh(msg)

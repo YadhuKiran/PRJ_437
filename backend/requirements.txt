@@ -6,3 +6,5 @@ python-dotenv>=1.0
 PyJWT>=2.8
 cryptography>=42.0
 psycopg2-binary>=2.9  # required only when DATABASE_URL uses PostgreSQL
+reportlab>=4.1
+openpyxl>=3.1

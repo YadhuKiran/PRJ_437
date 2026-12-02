@@ -3,7 +3,7 @@ import datetime
 from sqlalchemy.orm import Session
 from . import config
 from .models import (
-    CaseEvent, CaseMessage, CaseNote, CaseTask, ConsentRecord, InfoRequest,
+    CaseEvent, CaseLink, CaseMessage, CaseNote, CaseTask, ConsentRecord, InfoRequest,
     Referral, Report, ReportField, ReportRevision, RiskAssessment,
 )
 from .audit import audit
@@ -23,6 +23,7 @@ def purge_expired_closed_reports(db: Session, retention_days: int | None = None)
     if not expired:
         return 0
     ids = [r.id for r in expired]
+    db.query(CaseLink).filter((CaseLink.report_a.in_(ids)) | (CaseLink.report_b.in_(ids))).delete(synchronize_session=False)
     for model in (ReportField, CaseTask, ConsentRecord, InfoRequest, ReportRevision, CaseNote, CaseMessage, Referral, CaseEvent, RiskAssessment):
         db.query(model).filter(model.report_id.in_(ids)).delete(synchronize_session=False)
     db.query(Report).filter(Report.id.in_(ids)).delete(synchronize_session=False)

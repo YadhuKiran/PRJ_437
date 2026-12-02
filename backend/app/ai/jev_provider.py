@@ -12,6 +12,7 @@ Architecture:
   full per-question results stored in `last_meta`.
   NEVER changes risk_engine.py numeric score or band.
 """
+import hashlib
 import json
 import re
 import time
@@ -21,7 +22,7 @@ from typing import Any
 
 from .base import BaseAIProvider
 from .mock_provider import MockProvider
-from .redactor import redact_pii
+from .redactor import redact_pii_with_counts
 from ..config import JEV_MODEL, jev_credentials
 
 QUESTIONS_BATCH_1 = {
@@ -380,10 +381,11 @@ class JevProvider(BaseAIProvider):
         from .extractor import extract_fields
 
         # 1. Local extraction runs on raw text BEFORE redaction (contact fields stay local only).
-        _ = extract_fields(text or "")
+        extracted = extract_fields(text or "")
         base = _extractor.analyze(text)  # validated AIAnalysisResult
         # 2. Redact PII BEFORE building state or sending anything to Jev.
-        redacted_text, redaction_count = redact_pii(text or "")
+        redacted_text, redaction_count, redaction_counts = redact_pii_with_counts(text or "")
+        input_sha256 = hashlib.sha256(redacted_text.encode("utf-8")).hexdigest()
         key, _host = jev_credentials()
         if not key:
             answers = _offline_estimates(redacted_text, base)
@@ -395,6 +397,9 @@ class JevProvider(BaseAIProvider):
                 "jev_latency_ms": 0,
                 "pii_redacted": True,
                 "redaction_count": redaction_count,
+                "redaction_counts": redaction_counts,
+                "input_sha256": input_sha256,
+                "extracted_fields_count": len(extracted),
                 "jev_answers": answers,
             }
             return base
@@ -421,6 +426,9 @@ class JevProvider(BaseAIProvider):
             "jev_latency_ms": latency_ms,
             "pii_redacted": True,
             "redaction_count": redaction_count,
+            "redaction_counts": redaction_counts,
+            "input_sha256": input_sha256,
+            "extracted_fields_count": len(extracted),
             "jev_answers": answers,
             "urgency": answers["urgency"]["answer"],
             "urgency_confidence": answers["urgency"]["confidence"],

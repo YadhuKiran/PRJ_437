@@ -35,6 +35,23 @@ describe('SafeReport UI', () => {
     expect(replaceSpy).toHaveBeenCalledWith('https://www.google.com');
   });
 
+  it('QuickExit triggers on double-tap of Tab or CapsLock', () => {
+    const replaceSpy = vi.fn();
+    Object.defineProperty(window, 'location', {
+      value: { ...window.location, replace: replaceSpy },
+      writable: true,
+    });
+    render(<QuickExit />);
+    fireEvent.keyDown(window, { key: 'CapsLock' });
+    fireEvent.keyDown(window, { key: 'CapsLock' });
+    expect(replaceSpy).toHaveBeenCalledWith('https://www.google.com');
+
+    replaceSpy.mockClear();
+    fireEvent.keyDown(window, { key: 'Tab' });
+    fireEvent.keyDown(window, { key: 'Tab' });
+    expect(replaceSpy).toHaveBeenCalledWith('https://www.google.com');
+  });
+
   it('ReportWizard requires >=10 chars and AI consent checkbox before submit', () => {
     render(<ReportWizard onDone={vi.fn()} />);
     const continueBtn = screen.getByRole('button', { name: /Continue/i });
@@ -403,6 +420,160 @@ describe('SafeReport UI', () => {
     expect(await screen.findByText(/Read-only view for demonstration\./i)).toBeInTheDocument();
     expect(await screen.findByText(/fernet:gAAAAABn/i)).toBeInTheDocument();
     expect(await screen.findByText(/case=SR-45012 status=new/i)).toBeInTheDocument();
+    vi.restoreAllMocks();
+  });
+
+  it('Triage queue renders urgent message badge and priority tooltip', async () => {
+    const Cases = (await import('../pages/Cases')).default;
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        items: [{
+          id: 1, case_id: 'SR-90001', reporter_type: 'victim', location: 'Pune',
+          incident_date: 'today', status: 'new', created_at: '2026-12-02T10:00:00',
+          risk_score: 80, risk_level: 'HIGH', final_level: 'HIGH',
+          assigned_to: 'handler', is_overdue: false, needs_review: true,
+          message_attention: true, priority_score: 88, priority_reasons: ['Risk HIGH (80)', 'Urgent message'],
+        }],
+        total: 1, page: 1, page_size: 15, pages: 1,
+      }),
+    } as Response);
+
+    render(<Cases onOpen={vi.fn()} />);
+    expect(await screen.findByText(/New message: urgent/i)).toBeInTheDocument();
+    expect(screen.getByTitle(/Risk HIGH \(80\)/i)).toBeInTheDocument();
+    vi.restoreAllMocks();
+  });
+
+  it('Dashboard renders Todays focus card with priority reasons', async () => {
+    localStorage.setItem('role', 'case_handler');
+    localStorage.setItem('username', 'handler');
+    const Dashboard = (await import('../pages/Dashboard')).default;
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        items: [{
+          id: 1, case_id: 'SR-90002', reporter_type: 'victim', location: 'Pune',
+          incident_date: 'today', status: 'new', created_at: '2026-12-02T10:00:00',
+          risk_score: 85, risk_level: 'HIGH', final_level: 'HIGH',
+          assigned_to: 'handler', priority_score: 91, priority_reasons: ['Risk HIGH (85)', 'SLA overdue'],
+        }],
+      }),
+    } as Response);
+
+    render(<Dashboard onOpen={vi.fn()} onViewAudit={vi.fn()} onUrgent={vi.fn()} />);
+    expect(await screen.findByText(/Today’s Focus/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Priority 91/i)).toBeInTheDocument();
+    vi.restoreAllMocks();
+  });
+
+  it('CaseDetails renders Possible linked reports card and Decision trace', async () => {
+    localStorage.setItem('role', 'case_handler');
+    localStorage.setItem('username', 'handler');
+    const CaseDetails = (await import('../pages/CaseDetails')).default;
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith('/api/reports/1')) {
+        return {
+          ok: true,
+          json: async () => ({
+            id: 1, case_id: 'SR-90003', reporter_type: 'victim', location: 'Pune',
+            incident_date: 'today', status: 'under_review', created_at: '2026-12-02T10:00:00',
+            assigned_to: 'handler', contact: '', description: 'Details',
+          }),
+        } as Response;
+      }
+      if (url.endsWith('/links')) {
+        return {
+          ok: true,
+          json: async () => ([{
+            id: 5, other_report_id: 2, other_case_id: 'SR-90001',
+            other_band: 'HIGH', other_status: 'new', other_owner: 'handler',
+            source: 'offline', probability: 0.85, status: 'suggested', created_at: '2026-12-02T10:00:00',
+          }]),
+        } as Response;
+      }
+      if (url.endsWith('/ai-analysis')) {
+        return {
+          ok: true,
+          json: async () => ({
+            report_id: 1, case_id: 'SR-90003', risk_score: 75, risk_level: 'HIGH',
+            abuse_types: [], threat_detected: true, weapon_mentioned: false,
+            stalking_detected: false, immediate_danger: true, recurring_incident: false,
+            key_indicators: [], ai_summary: 'Summary', ai_available: true, reasons: [],
+            ai_generated_at: '2026-12-02T10:00:00', jev_source: 'offline', jev_model: 'local-rules',
+            input_sha256: 'abcdef1234567890',
+            trace: [{ step: 'redaction', source: 'local_rules', detail: 'Redacted 1 PII tokens' }],
+            human_override: null, override_reason: null, override_by: null, override_at: null,
+          }),
+        } as Response;
+      }
+      return { ok: true, json: async () => [] } as Response;
+    });
+
+    render(<CaseDetails id={1} onBack={vi.fn()} />);
+    expect(await screen.findByText(/Possible Linked Reports/i)).toBeInTheDocument();
+    expect(screen.getByText(/SR-90001/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Decision support/i }));
+    const traceBtn = await screen.findByRole('button', { name: /Decision trace/i });
+    fireEvent.click(traceBtn);
+    expect(await screen.findByText(/Redacted 1 PII tokens/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Copy trace ID \(abcdef123456\)/i })).toBeInTheDocument();
+    vi.restoreAllMocks();
+  });
+
+  it('CaseDetails renders export menu buttons with consent rule', async () => {
+    localStorage.setItem('role', 'case_handler');
+    localStorage.setItem('username', 'handler');
+    const CaseDetails = (await import('../pages/CaseDetails')).default;
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith('/api/reports/1')) {
+        return {
+          ok: true,
+          json: async () => ({
+            id: 1, case_id: 'SR-90004', reporter_type: 'victim', location: 'Pune',
+            incident_date: 'today', status: 'under_review', created_at: '2026-12-02T10:00:00',
+            assigned_to: 'handler', contact: '', description: 'Details',
+          }),
+        } as Response;
+      }
+      if (url.endsWith('/ai-analysis')) return { ok: false, json: async () => ({}) } as Response;
+      return { ok: true, json: async () => [] } as Response;
+    });
+
+    render(<CaseDetails id={1} onBack={vi.fn()} />);
+    expect(await screen.findByRole('button', { name: /Case brief \(internal\)/i })).toBeInTheDocument();
+    const shBtn = screen.getByRole('button', { name: /Case brief \(shareable\)/i });
+    expect(shBtn).toBeInTheDocument();
+    expect(shBtn).toHaveAttribute('title', expect.stringMatching(/granted reporter consent/i));
+    vi.restoreAllMocks();
+  });
+
+  it('Evaluation page renders synthetic dataset label and runs offline evaluation', async () => {
+    const Evaluation = (await import('../pages/Evaluation')).default;
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ run: null }) } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          id: 1, provider: 'offline', ran_at: '2026-12-02T12:00:00', n: 41,
+          metrics: {
+            n: 41, level_accuracy: 0.9024, high_recall: 0.94,
+            per_indicator: { death_threat: { precision: 0.9, recall: 0.9, f1: 0.9, tp: 9, fp: 1, fn: 1 } },
+            confusion_matrix: { LOW: { LOW: 10, MEDIUM: 1, HIGH: 0 }, MEDIUM: { LOW: 1, MEDIUM: 12, HIGH: 1 }, HIGH: { LOW: 0, MEDIUM: 1, HIGH: 15 } },
+            misclassified: [],
+          },
+        }),
+      } as Response);
+
+    render(<Evaluation />);
+    expect(await screen.findByText(/Synthetic labeled dataset, 41 cases\. Indicative only\./i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Run offline evaluation/i }));
+    expect(await screen.findByText(/90\.2%/)).toBeInTheDocument();
     vi.restoreAllMocks();
   });
 });

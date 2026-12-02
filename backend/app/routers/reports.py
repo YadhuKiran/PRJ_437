@@ -224,9 +224,13 @@ def list_reports(staff: User = Depends(require_roles("admin", "case_handler", "v
                  overdue: Optional[bool] = Query(None),
                  follow_up_due: Optional[bool] = Query(None),
                  status: Optional[str] = Query(None),
-                 level: Optional[str] = Query(None)):
-    """Staff list, sorted with highest AI risk first (dashboard prioritization)."""
+                 level: Optional[str] = Query(None),
+                 sort: Optional[str] = Query(None)):
+    """Staff list, sorted with highest AI risk first or by explainable priority."""
     from sqlalchemy.orm import load_only
+    from ..lifecycle import is_report_overdue
+    from ..models import AuditLog, CaseEvent
+    from ..priority import priority_score
 
     reports = (
         db.query(Report)
@@ -235,7 +239,7 @@ def list_reports(staff: User = Depends(require_roles("admin", "case_handler", "v
             Report.location, Report.incident_date, Report.status, Report.created_at,
             Report.assigned_to, Report.assigned_at, Report.first_response_at,
             Report.sla_due_at, Report.closed_reason, Report.closed_at,
-            Report.follow_up_at, Report.reporter_updated,
+            Report.follow_up_at, Report.reporter_updated, Report.message_attention,
         ))
         .order_by(Report.id.desc())
         .all()
@@ -243,11 +247,32 @@ def list_reports(staff: User = Depends(require_roles("admin", "case_handler", "v
     now = datetime.datetime.utcnow()
     users_map = {u.id: u.username for u in db.query(User).all()}
     assessments = {a.report_id: a for a in db.query(RiskAssessment).all()}
+    breached_ids = {
+        rid
+        for (rid,) in db.query(CaseEvent.report_id)
+        .filter(CaseEvent.event_type == "sla_breached")
+        .all()
+    }
+    new_breaches = False
 
     items = []
     for r in reports:
         a = assessments.get(r.id)
-        is_od = check_and_record_overdue(db, r)
+        is_od = is_report_overdue(r.sla_due_at, r.first_response_at, r.status)
+        if is_od and r.id not in breached_ids:
+            breached_ids.add(r.id)
+            new_breaches = True
+            db.add(CaseEvent(
+                report_id=r.id,
+                actor_id=None,
+                event_type="sla_breached",
+                meta={"sla_due_at": r.sla_due_at.isoformat() if r.sla_due_at else None},
+            ))
+            db.add(AuditLog(
+                action="sla_breached",
+                report_id=r.id,
+                details={"case_id": r.case_id},
+            ))
         f_level = final_band(a)
         nr = bool(a.needs_review) if (a and a.needs_review is not None) else False
         fu_due = r.follow_up_at is not None and r.follow_up_at <= now and r.status != "closed"
@@ -277,18 +302,33 @@ def list_reports(staff: User = Depends(require_roles("admin", "case_handler", "v
         if level is not None and f_level != level.upper():
             continue
 
-        items.append({
+        row_dict = {
             **_out(r, users_map),
             "risk_score": (a.risk_score if (a and a.risk_score is not None) else -1),
             "risk_level": a.risk_level if a else None,
             "final_level": f_level,
             "needs_review": nr,
+            "attention_flag": bool(a.attention_flag) if a else False,
+            "message_attention": bool(r.message_attention),
             "analysis_stale": bool(a.stale) if a else False,
             "jev_urgency": urg,
             "jev_pathway": pwy,
-        })
+        }
+        prio = priority_score(
+            {
+                **row_dict,
+                "risk_score": a.risk_score if a else None,
+            },
+            now=now,
+        )
+        row_dict["priority_score"] = prio["score"]
+        row_dict["priority_reasons"] = prio["top_reasons"]
+        items.append(row_dict)
 
-    items.sort(key=lambda x: x["risk_score"], reverse=True)
+    if (sort or "").strip().lower() == "priority":
+        items.sort(key=lambda x: (x["priority_score"], x["risk_score"]), reverse=True)
+    else:
+        items.sort(key=lambda x: x["risk_score"], reverse=True)
     total = len(items)
     pages = max(1, (total + page_size - 1) // page_size)
     page = min(page, pages)
@@ -347,6 +387,7 @@ def reporter_list_messages(
         {
             "id": m.id,
             "sender": m.sender,
+            "message_type": getattr(m, "message_type", "text") or "text",
             "body": m.body,
             "created_at": m.created_at.isoformat() if m.created_at else "",
         }
@@ -370,10 +411,34 @@ def reporter_send_message(
     text = (body.body or "").strip()
     if not text or len(text) > 2000:
         raise HTTPException(status_code=400, detail="Message must be between 1 and 2000 characters")
-    msg = CaseMessage(report_id=r.id, sender="reporter", body=text)
+    msg = CaseMessage(report_id=r.id, sender="reporter", message_type="text", body=text)
     db.add(msg)
     db.commit()
     db.refresh(msg)
+    try:
+        from ..ai.message_triage import triage_message
+        tr = triage_message(text)
+        msg.triage_urgency = tr["triage_urgency"]
+        msg.triage_source = tr["triage_source"]
+        msg.triage_confidence = tr["triage_confidence"]
+        msg.triage_flags = tr["triage_flags"]
+        nd_p = float((tr.get("triage_flags") or {}).get("new_danger_mentioned") or 0.0)
+        if tr["triage_urgency"] == "urgent_safety" or nd_p >= 0.6:
+            r.message_attention = True
+        db.commit()
+        record_event(
+            db,
+            r.id,
+            "message_triaged",
+            actor_id=None,
+            meta={
+                "message_id": msg.id,
+                "triage_urgency": tr["triage_urgency"],
+                "triage_source": tr["triage_source"],
+            },
+        )
+    except Exception:
+        pass
     record_event(
         db,
         r.id,
@@ -626,6 +691,7 @@ def get_report(report_id: int, staff: User = Depends(require_roles("admin", "cas
         "loc_lon_coarse": r.loc_lon_coarse,
         "loc_kind": r.loc_kind or "",
         "has_precise_location": bool(r.loc_precise),
+        "message_attention": bool(r.message_attention),
         "auto_assign_meta": auto_ev.meta if auto_ev else None,
     }
 

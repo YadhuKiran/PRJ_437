@@ -1,6 +1,6 @@
 """Existing domain models + ONE new table: risk_assessments."""
 import datetime
-from sqlalchemy import Column, Integer, Float, String, Text, DateTime, ForeignKey, Boolean, JSON, text
+from sqlalchemy import Column, Integer, Float, String, Text, DateTime, ForeignKey, Boolean, JSON, UniqueConstraint, text
 
 from .database import Base
 from .crypto import EncryptedText
@@ -49,6 +49,7 @@ class Report(Base):
     closed_at = Column(DateTime, nullable=True)
     follow_up_at = Column(DateTime, nullable=True)
     reporter_updated = Column(Boolean, nullable=False, default=False, server_default=text("false"))
+    message_attention = Column(Boolean, nullable=False, default=False, server_default=text("false"))
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 
@@ -73,6 +74,11 @@ class RiskAssessment(Base):
     review_reasons = Column(JSON, nullable=True)
     attention_flag = Column(Boolean, nullable=False, default=False, server_default=text("false"))
     stale = Column(Boolean, nullable=False, default=False, server_default=text("false"))
+    input_sha256 = Column(String(64), nullable=True)
+    redaction_counts = Column(JSON, nullable=True)
+    rules_version = Column(String(30), nullable=True)
+    thresholds = Column(JSON, nullable=True)
+    trace = Column(JSON, nullable=True)
     # Human override (decision support only — AI never decides finally)
     human_override = Column(String(10), nullable=True)
     override_reason = Column(Text, nullable=True)
@@ -129,9 +135,38 @@ class CaseMessage(Base):
     id = Column(Integer, primary_key=True)
     report_id = Column(Integer, ForeignKey("reports.id", ondelete="CASCADE"), nullable=False)
     sender = Column(String(20), nullable=False)  # staff|reporter
+    message_type = Column(String(30), nullable=False, default="text", server_default=text("'text'"))
     body = Column(EncryptedText(), nullable=False)
+    triage_urgency = Column(String(30), nullable=True)
+    triage_source = Column(String(20), nullable=True)
+    triage_confidence = Column(Float, nullable=True)
+    triage_flags = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
     read_at = Column(DateTime, nullable=True)
+
+
+class CaseLink(Base):
+    __tablename__ = "case_links"
+    __table_args__ = (UniqueConstraint("report_a", "report_b", name="uq_case_links_pair"),)
+    id = Column(Integer, primary_key=True)
+    report_a = Column(Integer, ForeignKey("reports.id", ondelete="CASCADE"), nullable=False)
+    report_b = Column(Integer, ForeignKey("reports.id", ondelete="CASCADE"), nullable=False)
+    source = Column(String(20), nullable=False, default="offline")
+    probability = Column(Float, nullable=False, default=0.0)
+    status = Column(String(20), nullable=False, default="suggested")  # suggested|confirmed|dismissed
+    decided_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    decided_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+
+class EvalRun(Base):
+    __tablename__ = "eval_runs"
+    id = Column(Integer, primary_key=True)
+    provider = Column(String(20), nullable=False)  # offline | live
+    ran_at = Column(DateTime, default=datetime.datetime.utcnow)
+    n = Column(Integer, nullable=False, default=0)
+    metrics = Column(JSON, nullable=False)
+    ran_by = Column(Integer, ForeignKey("users.id"), nullable=True)
 
 
 class CaseTask(Base):

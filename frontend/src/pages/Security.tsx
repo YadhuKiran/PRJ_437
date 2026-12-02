@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { ShieldCheck, KeyRound, Cpu } from 'lucide-react';
 import { api } from '../api';
-import { BentoGrid, BentoCard, Eyebrow, ErrorCard } from '../components/ui';
+import { BentoGrid, BentoCard, Eyebrow, ErrorCard, SkeletonGrid } from '../components/ui';
 import type { AiStatus } from '../types';
 
 /* Staff security page: Jev status, live verification panel, and own-password change. */
 export default function Security({ onOpenTeam }: { onOpenTeam?: () => void }) {
   const [status, setStatus] = useState<AiStatus | null>(null);
+  const [statusError, setStatusError] = useState('');
+  const [reloadTick, setReloadTick] = useState(0);
   const [verify, setVerify] = useState('');
   const [verifyDetail, setVerifyDetail] = useState<{
     jev_source?: string;
@@ -25,11 +27,17 @@ export default function Security({ onOpenTeam }: { onOpenTeam?: () => void }) {
 
   useEffect(() => {
     let alive = true;
+    setStatusError('');
     api('/api/ai/status')
       .then((r) => { if (alive) setStatus(r); })
-      .catch(() => { if (alive) setStatus(null); });
+      .catch((e: unknown) => {
+        if (alive) {
+          setStatus(null);
+          setStatusError(e instanceof Error ? e.message : 'Please try again.');
+        }
+      });
     return () => { alive = false; };
-  }, []);
+  }, [reloadTick]);
 
   async function runVerify() {
     setMsg('');
@@ -59,7 +67,8 @@ export default function Security({ onOpenTeam }: { onOpenTeam?: () => void }) {
     }
   }
 
-  if (!status) return <ErrorCard title="Unable to load AI status." body="Please try again." onRetry={() => window.location.reload()} />;
+  if (statusError) return <ErrorCard title="Unable to load AI status." body={statusError} onRetry={() => setReloadTick((n) => n + 1)} />;
+  if (!status) return <SkeletonGrid />;
 
   return (
     <div className="fade-in">

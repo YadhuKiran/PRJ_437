@@ -30,7 +30,14 @@ def _make_engine(url: str):
             cursor.close()
 
         return eng
-    return create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 20})
+    return create_engine(
+        url,
+        pool_pre_ping=True,
+        pool_recycle=240,
+        pool_size=5,
+        max_overflow=10,
+        connect_args={"connect_timeout": 20},
+    )
 
 
 def build_engine(url: str):
@@ -87,6 +94,7 @@ def ensure_report_columns() -> None:
         "loc_lon_coarse": "FLOAT",
         "loc_kind": "VARCHAR(30)",
         "loc_precise": "TEXT",
+        "message_attention": "BOOLEAN NOT NULL DEFAULT 0",
     }
     try:
         insp = inspect(engine)
@@ -122,6 +130,11 @@ def ensure_risk_assessment_columns() -> None:
         "review_reasons": "JSON",
         "attention_flag": "BOOLEAN NOT NULL DEFAULT 0",
         "stale": "BOOLEAN NOT NULL DEFAULT 0",
+        "input_sha256": "VARCHAR(64)",
+        "redaction_counts": "JSON",
+        "rules_version": "VARCHAR(30)",
+        "thresholds": "JSON",
+        "trace": "JSON",
     }
     try:
         insp = inspect(engine)
@@ -168,3 +181,31 @@ def ensure_user_columns() -> None:
                         conn.execute(text(f"ALTER TABLE users ADD COLUMN {name} {ddl}"))
     except Exception as e:
         logger.warning("Could not ensure user columns (%r)", e)
+
+
+def ensure_case_message_columns() -> None:
+    """Idempotently add triage/type columns to case_messages."""
+    from sqlalchemy import inspect, text
+
+    cols = {
+        "message_type": "VARCHAR(30) NOT NULL DEFAULT 'text'",
+        "triage_urgency": "VARCHAR(30)",
+        "triage_source": "VARCHAR(20)",
+        "triage_confidence": "FLOAT",
+        "triage_flags": "JSON",
+    }
+    try:
+        insp = inspect(engine)
+        if not insp.has_table("case_messages"):
+            return
+        existing = {c["name"] for c in insp.get_columns("case_messages")}
+        with engine.begin() as conn:
+            for name, ddl in cols.items():
+                if name not in existing:
+                    if engine.url.get_backend_name() == "postgresql":
+                        pg_ddl = ddl.replace("FLOAT", "DOUBLE PRECISION").replace("JSON", "JSONB")
+                        conn.execute(text(f"ALTER TABLE case_messages ADD COLUMN IF NOT EXISTS {name} {pg_ddl}"))
+                    else:
+                        conn.execute(text(f"ALTER TABLE case_messages ADD COLUMN {name} {ddl}"))
+    except Exception as e:
+        logger.warning("Could not ensure case_message columns (%r)", e)

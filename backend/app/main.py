@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from .database import Base, engine, ensure_report_columns, ensure_risk_assessment_columns, ensure_user_columns
+from .database import Base, engine, ensure_case_message_columns, ensure_report_columns, ensure_risk_assessment_columns, ensure_user_columns
 from .logging_config import configure_logging
 from .routers import auth as auth_router
 from .routers import reports as reports_router
@@ -21,6 +21,8 @@ from .routers import case_lifecycle as lifecycle_router
 from .routers import admin_insights as admin_insights_router
 from .routers import case_actions as case_actions_router
 from .routers import db_inspector as db_inspector_router
+from .routers import exports as exports_router
+from .routers import evaluation as evaluation_router
 
 
 def _init_db():
@@ -31,6 +33,7 @@ def _init_db():
         ensure_user_columns()
         ensure_report_columns()
         ensure_risk_assessment_columns()
+        ensure_case_message_columns()
     except Exception as e:
         print(f"WARN: create_all failed ({e!r}); API will boot anyway")
 
@@ -76,6 +79,8 @@ app.include_router(lifecycle_router.router)
 app.include_router(admin_insights_router.router)
 app.include_router(case_actions_router.router)
 app.include_router(db_inspector_router.router)
+app.include_router(exports_router.router)
+app.include_router(evaluation_router.router)
 
 
 @app.get("/api/health")

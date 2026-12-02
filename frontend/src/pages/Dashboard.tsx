@@ -20,26 +20,31 @@ export default function Dashboard({ onOpen, onOpenQueue, onViewAudit, onUrgent }
   const [items, setItems] = useState<ReportItem[] | null>(null);
   const [events, setEvents] = useState<AuditEvent[] | null>(null);
   const [error, setError] = useState('');
+  const [reloadTick, setReloadTick] = useState(0);
 
   const role = localStorage.getItem('role') || '';
   const username = localStorage.getItem('username') || '';
 
   useEffect(() => {
     let alive = true;
-    api('/api/reports?page=1&page_size=100')
+    setError('');
+    setItems(null);
+    api('/api/reports?sort=priority&page=1&page_size=100')
       .then((r) => { if (alive) setItems(Array.isArray(r) ? r : (r.items || [])); })
-      .catch(() => { if (alive) setError('Unable to load cases. Please try again.'); });
+      .catch((e: unknown) => {
+        if (alive) setError(e instanceof Error ? e.message : 'Unable to load cases. Please try again.');
+      });
     if (role === 'admin') {
       api('/api/audit').then((r) => { if (alive) setEvents(r.slice(0, 6)); }).catch(() => { if (alive) setEvents([]); });
     }
     return () => { alive = false; };
-  }, [role]);
+  }, [role, reloadTick]);
 
   useEffect(() => {
     if (items) onUrgent(items.filter((r) => r.risk_level === 'HIGH' && r.status !== 'closed').length);
   }, [items, onUrgent]);
 
-  if (error) return <ErrorCard title="Unable to load the dashboard." body={error} onRetry={() => window.location.reload()} />;
+  if (error) return <ErrorCard title="Unable to load the dashboard." body={error} onRetry={() => setReloadTick((n) => n + 1)} />;
   if (!items) return <SkeletonGrid />;
 
   const total = items.length;
@@ -54,6 +59,9 @@ export default function Dashboard({ onOpen, onOpenQueue, onViewAudit, onUrgent }
   }));
   const unassessed = items.filter((r) => !r.risk_level).length;
   const priority = [...items].slice(0, 4);
+  const todaysFocus = items
+    .filter((r) => r.status !== 'closed' && (role === 'admin' || !username || r.assigned_to === username))
+    .slice(0, 5);
 
   const canSeeTriageStats = role === 'admin' || role === 'case_handler';
 
@@ -93,6 +101,37 @@ export default function Dashboard({ onOpen, onOpenQueue, onViewAudit, onUrgent }
         ) : (
           <StatCard label="High risk" value={high} sub={`${urgent.length} open`} />
         )}
+
+        <BentoCard span="span-12" label="Today's focus">
+          <Eyebrow>Today&rsquo;s Focus</Eyebrow>
+          {todaysFocus.length === 0 ? (
+            <EmptyState title="No open focus cases" body="No open cases assigned right now." />
+          ) : (
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
+              {todaysFocus.map((r) => (
+                <li
+                  key={r.id}
+                  onClick={() => onOpen(r.id)}
+                  style={{
+                    padding: '10px 12px', borderRadius: 10, border: '1px solid var(--line)',
+                    display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', cursor: 'pointer',
+                  }}
+                >
+                  <div>
+                    <strong>{r.case_id}</strong>{' '}
+                    <RiskBadge level={r.final_level || r.risk_level} score={r.risk_score} />
+                    <div className="card-sub" style={{ marginTop: 2, fontSize: 12 }}>
+                      {(r.priority_reasons || []).join(' · ') || 'Standard priority'}
+                    </div>
+                  </div>
+                  <span className="chip" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                    Priority {r.priority_score != null ? Math.round(r.priority_score) : '—'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </BentoCard>
 
         <BentoCard span="span-7" label="Priority cases">
           <Eyebrow>Priority Cases</Eyebrow>

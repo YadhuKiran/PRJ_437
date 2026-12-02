@@ -71,16 +71,19 @@ Staff can check wiring at **Security & AI** (GET `/api/ai/status`) and prove the
 
 ## Frontend design system (Bento UI)
 - Design tokens: `frontend/src/tokens.css` (colors, spacing, radius, shadows, typography, transitions).
-- Components: `frontend/src/components/` — `ui.tsx` (BentoGrid/Card, StatCard, Risk/Status badges, ScoreBar, Empty/Error/Skeleton states), `TopNavigation`, `QuickExit`, `StepIndicator`, `CaseCard`, `AiRiskCard`.
-- Pages: `frontend/src/pages/` — Landing, ReportWizard, TrackReport, Resources (public) + StaffLogin, Dashboard, Cases, CaseDetails, AuditLog (staff).
+- Components: `frontend/src/components/` — `ui.tsx` (BentoGrid/Card, StatCard, Risk/Status badges, ScoreBar, Empty/Error/Skeleton states), `TopNavigation`, `QuickExit` (button + rapid double-tap `Tab` or `CapsLock` shortcut that clears `localStorage`/`sessionStorage` and replaces history with `https://www.google.com`), `StepIndicator`, `CaseCard`, `AiRiskCard`.
+- Pages: `frontend/src/pages/` — Landing, ReportWizard, TrackReport, Resources (public) + StaffLogin, Dashboard, Cases, CaseDetails, AuditLog, Security, TeamWorkload, Insights, Evaluation, DataInspector (staff).
 - Palette: deep navy + neutral gray + white cards; muted green/amber/red risk colors only. Inter/Manrope, 16–24px card radius, hairline borders + soft shadows.
 - Responsive: 12-col grid → 2-col tablet → stacked mobile; victim flow is mobile-first. Reduced-motion supported, skip link, focus-visible states, ARIA labels.
 
 ## Deliberate omissions (no fake functionality)
-- **Tracking PIN**: the spec sketch shows one, but the backend (`GET /api/reports/by-case/{case_id}`) authenticates by Case ID only — so Track uses Case ID alone.
 - **Evidence-upload step**: the backend accepts narrative text only, so the wizard is 4 steps (no evidence step) instead of 5.
 - **Notifications**: the bell shows the real count of open HIGH-risk cases (no fabricated notification feed).
 - **Dark mode**: light theme prioritized per spec; tokens are centralized so a dark theme can be added later.
+
+## Reliability & Cloud Database Notes
+- **PostgreSQL / Neon pooling**: SQLAlchemy uses `pool_pre_ping=True` and `pool_recycle=240` (`backend/app/database.py`), and `get_current_user` retries once on transient DB errors (`503` if still unreachable instead of masking DB drops as `401`).
+- **Fast queue & in-place retries**: `GET /api/reports` batches SLA-breach checks in memory instead of per-row commits, `api()` clears expired `401` tokens cleanly, and Dashboard / Triage Queue / Security & AI retry in-place without losing app state.
 
 ## API (unchanged contracts, plus additive endpoints)
 - `POST /api/reports` (public, 10/min/IP rate-limited) · `GET /api/reports?page=&page_size=` (staff, paginated) · `GET /api/reports/{id}` (staff) · `GET /api/reports/by-case/{case_id}` (public, status only)
@@ -130,3 +133,16 @@ Death threat +30 · Weapon +25 · Immediate danger +25 · Repeated pattern +15 �
 - **Team & Case Seed (`backend/app/seed_team.py`)**: `DEMO_STAFF_PASSWORD=... python -m app.seed_team [--reset]` creates 18 handlers and ~180 realistic cases (3–8 open, 2–7 solved, deliberate open-count ties) through the real encryption/analysis pipeline (refused in `ENV=production`).
 - **Live Database Inspector (`backend/app/routers/db_inspector.py`, `DataInspector.tsx`)**: Admin-only read-only inspector (`GET /api/admin/db/tables`, `/table/{name}`, `/activity`) with masked hash/salt columns (`[hidden]`), ciphertext previews, non-prod `"Decrypt for demo"`, and 3s metadata-only live activity feed.
 - **Cloud Setup**: `backend/scripts/setup_db.py` (enforces `sslmode=require` on remote Postgres) and `docs/DEMO_DB.md` (8 Neon/Supabase SQL queries).
+
+## Phase 9A: Message Triage, Explainable Priority, Linked Cases, Decision Trace & Support Cards
+- **Message Triage (`backend/app/ai/message_triage.py`)**: Incoming reporter messages are PII-redacted and triaged (`new_danger_mentioned`, `wants_to_stop_or_withdraw`, `message_urgency`; live Jev -> offline -> unavailable). Sets `reports.message_attention=true` on urgent messages; cleared by owner reply or `POST /api/reports/{id}/acknowledge-messages`.
+- **Explainable Priority (`backend/app/priority.py`)**: Pure `priority_score(case)` (40% risk, 25% Jev urgency, 20% SLA pressure, 10% attention flags, 5% reporter_updated). `GET /api/reports?sort=priority` powers the default Priority queue sort and Dashboard `"Today's focus"` card.
+- **Linked-Case Suggestions (`backend/app/ai/case_linker.py`, `case_links`)**: Prefilters recent cases (`<=120` days) sharing city + relationship + weapon/recurring, scores `same_perpetrator_likely` using ONLY non-identifying structured fields, and surfaces `GET /api/reports/{id}/links` & `PATCH /api/reports/{id}/links/{lid}` (`confirmed | dismissed`).
+- **Decision Trace (`risk_assessments`)**: Stores `input_sha256`, `redaction_counts`, `rules_version`, `thresholds`, and ordered `trace` steps; rendered in a collapsible `"Decision trace"` panel with `"Copy trace ID"`.
+- **Reporter Support Card (`backend/app/support_cards.py`)**: `POST /api/reports/{id}/share-support-card` sends a static pathway-specific India helpline card (`message_type="resource_card"`) rendered on `TrackReport`.
+
+## Phase 9B: Exports, In-App Evaluation & Calibration
+- **Case Brief PDF (`backend/app/routers/exports.py`)**: `GET /api/reports/{id}/export/brief.pdf?mode=internal|shareable&scope=...` (`reportlab`, table-based). `shareable` requires granted `consent_records` for the scope (`409` otherwise, or admin `imminent_danger_override` with >=10 char reason) and excludes contact, precise location, notes, messages, and raw narrative.
+- **Caseload & Admin Exports**: `GET /api/staff/me/caseload.csv|.xlsx`, `GET /api/admin/export/report.pdf`, `GET /api/admin/export/workbook.xlsx` (5 sheets: Summary, Workload, Cases, Decisions, Audit), `GET /api/admin/export/audit.csv`. All exports are audit-logged with metadata only.
+- **In-App Evaluation (`backend/app/routers/evaluation.py`, `eval_runs`, `Evaluation.tsx`)**: `POST /api/admin/evaluation/run?provider=offline|live` evaluates `eval_dataset.json` (41 synthetic cases) without writing cases; `GET /api/admin/evaluation/latest`.
+- **Calibration**: `GET /api/admin/calibration` bins live `immediate_danger` probabilities vs `HIGH` final band (`insufficient_data=true` when `< 20` live analyses).

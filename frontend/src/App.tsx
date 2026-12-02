@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import TopNavigation from './components/TopNavigation';
 import QuickExit from './components/QuickExit';
 import Landing from './pages/Landing';
@@ -15,6 +15,7 @@ import AuditLog from './pages/AuditLog';
 import Security from './pages/Security';
 import TeamWorkload from './pages/TeamWorkload';
 import Insights from './pages/Insights';
+import Evaluation from './pages/Evaluation';
 import DataInspector from './pages/DataInspector';
 import { BentoGrid, BentoCard } from './components/ui';
 import type { PublicView, StaffView } from './types';
@@ -34,6 +35,16 @@ export default function App() {
   const [disguised, setDisguised] = useState(
     () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('disguise') === '1',
   );
+
+  useEffect(() => {
+    const onExpired = () => {
+      setLogged(false);
+      setOpenId(null);
+      setMode('staff');
+    };
+    window.addEventListener('safereport:auth-expired', onExpired);
+    return () => window.removeEventListener('safereport:auth-expired', onExpired);
+  }, []);
 
   function goPublic(v: PublicView) {
     setMode('public');
@@ -156,6 +167,7 @@ export default function App() {
             {staffView === 'insights' && (
               <Insights onOpenQueue={(tab) => { setQueueTab(tab); setStaffView('cases'); }} />
             )}
+            {staffView === 'evaluation' && <Evaluation />}
             {staffView === 'inspector' && <DataInspector />}
             {staffView === 'audit' && <AuditLog />}
             {staffView === 'security' && <Security onOpenTeam={() => setStaffView('team')} />}

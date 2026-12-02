@@ -36,30 +36,41 @@ interface InsightsData {
   cases_per_day: { date: string; count: number }[];
 }
 
+interface CalibrationData {
+  insufficient_data: boolean;
+  live_count: number;
+  bins: { bin: string; count: number; high_share: number }[];
+}
+
 export default function Insights({
   onOpenQueue,
 }: {
   onOpenQueue?: (tab: 'unassigned' | 'overdue' | 'needs_review' | 'all') => void;
 }) {
   const [data, setData] = useState<InsightsData | null>(null);
+  const [cal, setCal] = useState<CalibrationData | null>(null);
+  const [toast, setToast] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
     api('/api/admin/insights')
       .then(setData)
       .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Unable to load insights.'));
+    api('/api/admin/calibration').then(setCal).catch(() => {});
   }, []);
 
-  async function exportCsv() {
-    const res = await fetch(`${API}/api/admin/export.csv`, { headers: authHeaders() });
+  async function downloadAdmin(path: string, filename: string) {
+    const res = await fetch(`${API}${path}`, { headers: authHeaders() });
     if (!res.ok) return;
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'safereport_insights.csv';
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+    setToast(`Exported ${filename} (audit logged).`);
+    window.setTimeout(() => setToast(''), 3500);
   }
 
   if (error) return <ErrorCard title="Insights restricted" body={error} onRetry={() => window.location.reload()} />;
@@ -77,9 +88,20 @@ export default function Insights({
           <h2 style={{ fontSize: 'var(--fs-section)', color: 'var(--navy-900)', margin: 0 }}>Insights</h2>
           <p className="card-sub">Aggregate operational &amp; decision-support metrics (counts only, no PII).</p>
         </div>
-        <button className="btn secondary" onClick={exportCsv}>
-          <Download size={16} strokeWidth={1.5} aria-hidden="true" /> Export aggregate CSV
-        </button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn secondary" onClick={() => downloadAdmin('/api/admin/export/report.pdf', 'safereport_management_report.pdf')}>
+            <Download size={15} strokeWidth={1.5} aria-hidden="true" /> Management report (PDF)
+          </button>
+          <button className="btn secondary" onClick={() => downloadAdmin('/api/admin/export/workbook.xlsx', 'safereport_workbook.xlsx')}>
+            <Download size={15} strokeWidth={1.5} aria-hidden="true" /> Workbook (XLSX)
+          </button>
+          <button className="btn ghost" onClick={() => downloadAdmin('/api/admin/export/audit.csv', 'safereport_audit.csv')}>
+            <Download size={15} strokeWidth={1.5} aria-hidden="true" /> Audit log (CSV)
+          </button>
+          <button className="btn ghost" onClick={() => downloadAdmin('/api/admin/export.csv', 'safereport_insights.csv')}>
+            Aggregate CSV
+          </button>
+        </div>
       </div>
 
       <BentoGrid>
@@ -200,7 +222,41 @@ export default function Insights({
             </div>
           </div>
         </BentoCard>
+
+        <BentoCard span="span-12" label="Jev calibration">
+          <Eyebrow>Does Jev&rsquo;s probability mean what it says?</Eyebrow>
+          {!cal || cal.insufficient_data ? (
+            <p className="card-sub">
+              Insufficient live Jev data ({cal ? cal.live_count : 0} of 20 live analyses required to compute calibration bins).
+            </p>
+          ) : (
+            <table className="triage-table" style={{ marginTop: 8 }}>
+              <thead>
+                <tr>
+                  <th>Immediate danger bin</th>
+                  <th>Count</th>
+                  <th>Share with HIGH final band</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cal.bins.map((b) => (
+                  <tr key={b.bin}>
+                    <td><strong>{b.bin}</strong></td>
+                    <td style={{ fontVariantNumeric: 'tabular-nums' }}>{b.count}</td>
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div className="prob-track" style={{ width: 140 }}><div className="prob-fill" style={{ width: `${b.high_share}%` }} /></div>
+                        <span style={{ fontVariantNumeric: 'tabular-nums' }}>{b.high_share}%</span>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </BentoCard>
       </BentoGrid>
+      {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
 }

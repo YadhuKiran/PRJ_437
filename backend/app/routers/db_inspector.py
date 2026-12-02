@@ -59,6 +59,8 @@ WHITELIST_TABLES = [
     "case_notes",
     "referrals",
     "case_messages",
+    "case_links",
+    "eval_runs",
     "audit_logs",
 ]
 
