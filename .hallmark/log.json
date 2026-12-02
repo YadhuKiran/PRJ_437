@@ -1,0 +1,21 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "date": "2026-11-26",
+  "shape": "workbench",
+  "theme": "SafeReport brand (pinned)",
+  "axes": "warm paper/trebuchet display/spruce accent",
+  "hero": "ledge",
+  "nav": "one top bar, wordmark and section links, with a utility rail below",
+  "footer": "brand mast over one short note and a single horizontal nav",
+  "imagery": "no photographs; the real tracking-status ladder and case workspaces are the material",
+  "photos": [],
+  "entry": "the Case ID status ladder set in the first screen",
+  "fingerprint": "status-ladder/three-ways/hairline-rules/dark-panel/tinted-wells",
+  "sections": "hero, three ways, how reporting works, privacy and trust, immediate help, closing",
+  "signature": "three status steps turning a Case ID into a real timeline",
+  "waived": [],
+  "prompt": "continue the in-progress Hallmark redesign of the SafeReport frontend"
+ }
+]

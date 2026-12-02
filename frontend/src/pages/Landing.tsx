@@ -38,25 +38,35 @@ export default function Landing({ go }: { go: (v: PublicView) => void }) {
   return (
     <div className="fade-in">
       <BentoGrid>
-        {/* Hero — full-bleed warm band, calm and unhurried. */}
+        {/* Hero — clear choices, with privacy information kept close at hand. */}
         <BentoCard span="span-12" className="hero" label="Welcome">
-          <Eyebrow>SafeReport · Private incident reporting</Eyebrow>
-          <h1>You&rsquo;re in control.</h1>
-          <p className="lead">
-            Report an incident privately. Share only what you feel safe sharing —
-            you can stay anonymous, and nothing is required of you here.
-          </p>
-          <div className="hero-actions">
-            <button className="btn" onClick={() => go('report')}>
-              Report an Incident <ArrowRight size={17} aria-hidden="true" />
-            </button>
-            <button className="btn secondary" onClick={() => go('track')}>
-              <Search size={17} aria-hidden="true" /> Track Existing Report
-            </button>
+          <div className="hero-layout">
+            <div className="hero-copy">
+              <Eyebrow>SafeReport · Private incident reporting</Eyebrow>
+              <h1>You&rsquo;re in control.</h1>
+              <p className="lead">
+                Report an incident privately. Share only what you feel safe sharing —
+                you can stay anonymous, and nothing is required of you here.
+              </p>
+              <div className="hero-actions">
+                <button className="btn" data-cursor="view" data-magnetic="true" onClick={() => go('report')}>
+                  Report an Incident <ArrowRight size={17} aria-hidden="true" />
+                </button>
+                <button className="btn secondary" data-cursor="view" data-magnetic="true" onClick={() => go('track')}>
+                  <Search size={17} aria-hidden="true" /> Track Existing Report
+                </button>
+              </div>
+            </div>
+            <aside className="hero-note" aria-label="Privacy information">
+              <span className="hero-note-icon"><ShieldCheck size={24} aria-hidden="true" /></span>
+              <p className="hero-note-title">Your choices come first</p>
+              <p>Only provide information you feel safe sharing.</p>
+              <div className="hero-note-detail">
+                <Lock size={15} aria-hidden="true" />
+                <span>Secure session</span>
+              </div>
+            </aside>
           </div>
-          <p className="hint" style={{ marginTop: 16, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Lock size={14} aria-hidden="true" /> Secure session · Only provide information you feel safe sharing.
-          </p>
         </BentoCard>
       </BentoGrid>
 

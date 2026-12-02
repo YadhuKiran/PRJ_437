@@ -20,10 +20,10 @@ function cardKeyHandler(onClick?: MouseEventHandler) {
 }
 
 export function BentoCard({
-  span = 'span-6', className = '', clickable = false, onClick, children, label,
+  span = 'span-6', className = '', clickable = false, pressed, onClick, children, label,
 }: {
   span?: string; className?: string; clickable?: boolean;
-  onClick?: MouseEventHandler; children: ReactNode; label?: string;
+  pressed?: boolean; onClick?: MouseEventHandler; children: ReactNode; label?: string;
 }) {
   return (
     <section
@@ -31,6 +31,7 @@ export function BentoCard({
       onClick={onClick}
       aria-label={label}
       role={clickable ? 'button' : undefined}
+      aria-pressed={clickable ? pressed : undefined}
       tabIndex={clickable ? 0 : undefined}
       onKeyDown={clickable ? cardKeyHandler(onClick) : undefined}
     >

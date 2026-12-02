@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { LogIn, ShieldCheck } from 'lucide-react';
-import { ApiError, api } from '../api';
+import { api, ApiError } from '../api';
 import { BentoGrid, BentoCard, Eyebrow } from '../components/ui';
 import type { Session, StaffRole } from '../types';
 

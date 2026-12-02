@@ -152,7 +152,7 @@ build` runs or as environment variables in CI:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `VITE_SUPPORT_REGION` | `generic` | Emergency/helpline contacts shown on public pages. `us` (911 + US hotline), `uk` (999 + UK helpline), `in` (112 + Women Helpline 181). **Unset/unknown never guesses a number** — the strip shows clear text without a `tel:` link. See `frontend/src/config/support.ts`. |
+| `VITE_SUPPORT_REGION` | `generic` | Region-specific contacts shown on public pages. This repository sets `in` for development and production. Supported values include `us` (911 + US hotline), `uk` (999 + UK helpline), and `in` (India emergency and women’s helplines plus India-specific NGO, legal aid, and counselling contacts in Support Resources). **Unset/unknown never guesses a number** — generic guidance is shown without region-specific phone actions. See `frontend/src/config/support.ts` and `frontend/src/pages/Resources.tsx`. |
 | `VITE_QUICK_EXIT_URL` | `https://www.google.com` | Destination the Quick Exit control navigates to (via `location.replace`, so SafeReport leaves the history stack). |
 
 ---

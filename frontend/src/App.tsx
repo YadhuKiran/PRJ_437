@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import TopNavigation from './components/TopNavigation';
 import QuickExit from './components/QuickExit';
+import InteractiveCursor from './components/InteractiveCursor';
 import SupportStrip from './components/SupportStrip';
 import Landing from './pages/Landing';
 import ReportWizard from './pages/ReportWizard';
@@ -108,7 +109,12 @@ export default function App() {
       {/* Staff entry point — visible from the public side without exposing the workspace */}
       {mode === 'public' && (
         <div className="staff-entry">
-          <button className="btn ghost" onClick={() => setMode('staff')}>
+          <button
+            className="btn ghost"
+            data-cursor="view"
+            data-magnetic="true"
+            onClick={() => setMode('staff')}
+          >
             Staff sign in
           </button>
         </div>
@@ -177,6 +183,7 @@ export default function App() {
       {/* The quick exit is always available — staff can also be viewing
           survivor disclosures and may need to leave immediately. */}
       <QuickExit />
+      <InteractiveCursor />
     </>
   );
 }

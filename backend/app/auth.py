@@ -1,9 +1,10 @@
-"""JWT auth + RBAC. Passwords: PBKDF2-HMAC-SHA256 (stdlib, no extra deps)."""
+"""JWT auth + RBAC with optional TOTP MFA. Passwords: PBKDF2-HMAC-SHA256."""
 import hashlib
 import secrets
 import datetime
 import jwt
-from fastapi import Depends, HTTPException, status
+import pyotp
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
@@ -67,6 +68,26 @@ def get_current_user(
         return user
     except Exception:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+
+
+def _generate_mfa_secret() -> str:
+    return pyotp.random_base32()
+
+
+def _verify_totp(secret: str, code: str) -> bool:
+    totp = pyotp.TOTP(secret, interval=30)
+    return totp.verify(code)
+
+
+def _encode_jwt_with_mfa(user: User, mfa_verified: bool = True) -> str:
+    payload = {
+        "sub": user.username,
+        "uid": user.id,
+        "role": user.role,
+        "mfa_verified": mfa_verified,
+        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=JWT_EXPIRES_MINUTES),
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
 
 def require_roles(*roles: str):

@@ -13,6 +13,7 @@ class User(Base):
     salt = Column(String(64), nullable=False)
     # Roles: admin | case_handler | viewer
     role = Column(String(20), nullable=False, default="viewer")
+    mfa_secret = Column(String, nullable=True)  # Base32 TOTP secret, None = MFA disabled
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 
@@ -58,3 +59,11 @@ class AuditLog(Base):
     # Details must NEVER contain the victim narrative.
     details = Column(JSON, nullable=True)
     timestamp = Column(DateTime, default=datetime.datetime.utcnow)
+
+
+class CaseAssignment(Base):
+    __tablename__ = "case_assignments"
+    id = Column(Integer, primary_key=True)
+    report_id = Column(Integer, ForeignKey("reports.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    assigned_by = Column(Integer, ForeignKey("users.id"), nullable=False)

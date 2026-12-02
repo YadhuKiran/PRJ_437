@@ -59,7 +59,7 @@ export default function TopNavigation({
     <header className="topbar">
       <a className="skip-link" href="#main">Skip to content</a>
       <div className="topbar-inner">
-        <button className="brand" onClick={() => nav(mode === 'public' ? 'home' : 'dashboard')} aria-label="SafeReport home">
+        <button className="brand" data-cursor="view" data-magnetic="true" onClick={() => nav(mode === 'public' ? 'home' : 'dashboard')} aria-label="SafeReport home">
           <span className="brand-mark"><ShieldCheck size={20} aria-hidden="true" /></span>
           SafeReport
         </button>
@@ -67,7 +67,7 @@ export default function TopNavigation({
         {mode === 'public' ? (
           <nav className={`nav-links ${open ? 'open' : ''}`} aria-label="Primary">
             {(['home', 'report', 'track', 'resources'] as PublicView[]).map((v) => (
-              <button key={v} onClick={() => nav(v)} aria-current={view === v ? 'page' : undefined}>
+              <button key={v} data-cursor="view" data-magnetic="true" onClick={() => nav(v)} aria-current={view === v ? 'page' : undefined}>
                 {labels[v]}
               </button>
             ))}
@@ -75,7 +75,7 @@ export default function TopNavigation({
         ) : logged ? (
           <nav className={`nav-links ${open ? 'open' : ''}`} aria-label="Staff">
             {staffLinks.map((v) => (
-              <button key={v} onClick={() => nav(v)} aria-current={view === v ? 'page' : undefined}>
+              <button key={v} data-cursor="view" data-magnetic="true" onClick={() => nav(v)} aria-current={view === v ? 'page' : undefined}>
                 {labels[v]}
               </button>
             ))}

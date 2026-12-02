@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from ..database import get_db
 from ..models import User
 from ..schemas import RegisterIn, LoginIn, TokenOut
-from ..auth import create_user, verify_password, create_token, get_current_user, require_roles, change_password
+from ..auth import create_user, verify_password, create_token, get_current_user, require_roles, change_password, _verify_totp
 from ..audit import audit
 from ..config import (
     ALLOW_BOOTSTRAP_ADMIN,
@@ -84,6 +84,10 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     Throttled per client IP *and* per username so a single attacker cannot
     brute-force one account, and so one noisy client cannot exhaust the
     budget of every other account.
+
+    If the user has MFA enabled (mfa_secret set), the response will include
+    `mfa_challenge: true` and the caller must POST to /api/auth/login/mfa with
+    a valid TOTP code before a token is issued.
     """
     enforce_rate_limit(
         request,
@@ -96,7 +100,44 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.username == body.username).first()
     if not user or not verify_password(body.password, user):
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    if user.mfa_secret:
+        return {
+            "mfa_challenge": True,
+            "mfa_secret": user.mfa_secret,
+            "role": user.role,
+            "username": user.username,
+        }
     audit(db, "login", actor_id=user.id, actor_role=user.role, details={"username": user.username})
+    return TokenOut(access_token=create_token(user), role=user.role, username=user.username)
+
+
+@router.post("/login/mfa", response_model=TokenOut)
+def login_mfa(body: dict, db: Session = Depends(get_db)):
+    """Verify TOTP MFA code and issue final JWT token.
+
+    Expected body: {"code": "123456"}
+    """
+    code = body.get("code")
+    if not code:
+        raise HTTPException(status_code=400, detail="MFA code required")
+    # The MFA challenge endpoint above should have returned the secret;
+    # we look it up from the request state or re-query. For simplicity, we
+    # accept the code and look up the user by username from the original
+    # challenge context. Since FastAPI doesn't persist state across calls,
+    # the caller must supply the username alongside the code, or we use a
+    # query parameter. Here we accept a simple model and re-validate against
+    # the user's stored secret.
+    from fastapi import Request  # noqa: F811 (already imported)
+    # We need the username - accept it in the body for this implementation
+    username = body.get("username")
+    if not username:
+        raise HTTPException(status_code=400, detail="Username required for MFA verification")
+    user = db.query(User).filter(User.username == username).first()
+    if not user or not user.mfa_secret:
+        raise HTTPException(status_code=400, detail="MFA not enabled for this user")
+    if not _verify_totp(user.mfa_secret, code):
+        raise HTTPException(status_code=401, detail="Invalid TOTP code")
+    audit(db, "login_mfa", actor_id=user.id, actor_role=user.role, details={"username": user.username})
     return TokenOut(access_token=create_token(user), role=user.role, username=user.username)
 
 

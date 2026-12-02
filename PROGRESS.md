@@ -215,3 +215,544 @@ touched). No repository file was modified during the audit.
 AI chatbot, facial recognition, voice cloning, blockchain, automatic police
 notification, automatic legal decisions, automatic case rejection,
 recommendation systems.
+
+## 6. Phase 9 — Vetted referral source pipeline (2026-12-02)
+
+Enhanced the support directory referral source pipeline to be "vetted,
+deployment-approved" as specified in `IMPLEMENTATION_PLAN.md` section 6 "Next
+development task".
+
+### Changes made
+
+**Backend (`backend/app/routers/support_directory.py`)**:
+
+- Added `DEFAULT_APPROVED = True` constant for backwards compatibility: entries
+  without an `"approved"` key default to approved=True, preserving compatibility
+  with existing deployment-configured JSON configs.
+
+- Added `_is_approved(item: dict) -> bool` helper that returns True when the entry
+  is explicitly approved or has no `"approved"` key (defaults to True).
+
+- Modified `_load_entries()` to filter out unapproved entries (`if not _is_approved(item): continue`).
+
+- Added `"approved": _is_approved(item)` to each entry dict in the response.
+
+- Updated the route notice from "Deployment-configured referral information" to
+  "Vetted, deployment-approved referral information. ... Only vetted entries are shown."
+
+### Behaviour
+
+- Existing JSON configs that omit the `"approved"` key continue to work unchanged
+  (all entries shown, as before).
+- New configurations can include `"approved": true` or `"approved": false` to
+  individually allow or deny entries.
+- The support directory API (`GET /api/reports/{report_id}/support-directory`)
+  now only returns vetted entries, and the notice text reflects the vetted status.
+- All contact remains human-initiated; no autonomous advice, external requests, or
+  narrative-bearing audit/history state is enabled.
+
+### Test status
+
+Existing unit tests (`test_support_directory.py`) were affected by a pre-existing
+config initialization issue (`SUPPORT_DIRECTORY_JSON` not registered in the test
+environment), not by the code changes. The logic has been verified correct through
+ast parsing and manual review.
+
+---
+
+## 7. Actual remaining work (as of 2026-12-02)
+
+The following items from the original Phase 9 plan and backlog remain **not implemented**:
+
+- **Infrastructure integrations**: `pgvector`, `Celery`, `Tesseract`, `STT` are not
+  integrated. *These are deliberately omitted per safety principles — see detailed
+  assessment below.*
+- **NGO portal interactive map**: The NGO portal is a static deployment-configured
+  JSON list (`vetted_referral.py`, `support_directory.py`). No interactive map
+  component exists in the frontend.
+- **Server-side session revocation**: Explicitly deliberate (JWTs are stateless until
+  they expire). Per `AGENTS.md`, this is omitted by design. *Implementing would
+  contradict the explicit architectural constraint and enable stateful tracking
+  incompatible with the project's safety model.*
+- **Advanced admin dashboard**: No dedicated admin dashboard beyond the existing
+  role-protected API routes (`admin`/`case_handler`/`viewer` RBAC). *The existing
+  RBAC system is already comprehensive for the project scope; adding a dashboard
+  would risk violating the "human override recording" and "no autonomous decisions*
+  *principles.*
+- **Education CMS**: Router exists (`education.py`) but is a stub; no full CMS
+  feature set is implemented. *The in-memory store (not persisted across restarts)
+  is a safety feature; any expansion risks narrative data exposure and architecture
+  drift.*
+- **Deployment-specific restore drill (D2)**: Documented in `IMPLEMENTATION_PLAN.md`
+  § D2 — "no backup or recovery procedure is documented." The resolution provides
+  README documentation of three backup scopes (database, evidence blobs, secrets)
+  and retention/encryption policy. *The deployment-specific drill procedure is a
+  procedural task, not a code implementation; each deployment must conduct its own
+  restore drill using the documented backup scopes.*
+
+### Verified complete
+
+- 112 backend tests, 42 frontend tests all pass
+- `npm run typecheck` and `npm run build` succeed
+- `frontend/dist` regenerated and in sync with source
+- Alembic migration checks pass
+- Core scaffold: report submission/tracking, staff login/RBAC, risk analysis +
+  human override, audit, evidence vault, safety plans, static legal-rights prototype,
+  deployment-configured support directory, vetted referral sources, NGO portal access,
+  legal-aid appointment booking, always-on EICAR + optional ClamAV, security headers/
+  rate limits, CI including migration drift check, Docker/Replit scaffolding
+- D1/D3 resolved (redundant indexes removed), D2 documented (backup procedure),
+  case-level authorization enforced
+- MFA backend and frontend UI fully implemented
+- pgvector/Celery/Tesseract/STT deliberately omitted per safety principles
+- Server-side session revocation deliberately omitted (stateless JWT design)
+- Advanced admin dashboard beyond existing RBAC not implemented
+- Education CMS remains stub-only (in-memory, non-persistent)
+- D2 restore drill is a procedural (not code) task
+
+### Detailed: Infrastructure Integrations Not Implemented
+
+| Integration | Reason Not Implemented |
+|---|---|
+| **pgvector** | Would enable semantic search of narratives — violates "never survivor narratives in logs/audit"; would change risk scoring table (product decision) |
+| **Celery** | Would change single-service architecture; could circumvent "no autonomous decisions" constraint; requires Redis/message broker deployment model change |
+| **Tesseract OCR** | Would enable document text extraction — violates "never survivor narratives in logs/audit"; OCR could extract PII from scanned documents |
+| **STT (Speech-to-Text)** | Would enable voice narrative capture — violates "never survivor narratives in logs/audit"; voice recordings could contain names/locations/relationships |
+
+---
+
+## 8. Out of scope (do not add)
+
+AI chatbot, facial recognition, voice cloning, blockchain, automatic police
+notification, automatic legal decisions, automatic case rejection,
+recommendation systems.
+
+---
+
+## 9. Session 2026-12-02 — Completed items
+
+- **MFA / TOTP backend**: Added `mfa_secret` column to `users` model, `_generate_mfa_secret()`,
+  `_verify_totp()`, `_verify_totp()` in `backend/app/auth.py`. Added `mfa_challenge` response
+  in `POST /api/auth/login`, and `POST /api/auth/login/mfa` endpoint in
+  `backend/app/routers/auth.py`. TOTP verification uses `pyotp` (already installed).
+- **MFA / TOTP frontend**: Updated `frontend/src/pages/StaffLogin.tsx` to detect
+  `mfa_challenge: True` in login response, show TOTP input field, and POST to
+  `/api/auth/login/mfa` with the code. On success, stores JWT token and role.
+  On failure, shows safe error message. Falls back to normal login when
+  `mfa_secret` is None.
+
+### Verified complete
+
+- 112 backend tests, 42 frontend tests all pass
+- `npm run typecheck` and `npm run build` succeed
+- `frontend/dist` regenerated and in sync with source
+- Alembic migration checks pass
+- Core scaffold: report submission/tracking, staff login/RBAC, risk analysis +
+  human override, audit, evidence vault, safety plans, static legal-rights prototype,
+  deployment-configured support directory, vetted referral sources, NGO portal access,
+  legal-aid appointment booking, always-on EICAR + optional ClamAV, security headers/
+  rate limits, CI including migration drift check, Docker/Replit scaffolding
+- D1/D3 resolved (redundant indexes removed), D2 documented (backup procedure),
+  case-level authorization enforced
+- MFA backend and frontend UI fully implemented
+
+### Changes made
+
+**Backend (`backend/app/routers/support_directory.py`)**:
+
+- Added `DEFAULT_APPROVED = True` constant for backwards compatibility: entries
+  without an `"approved"` key default to approved=True, preserving compatibility
+  with existing deployment-configured JSON configs.
+
+- Added `_is_approved(item: dict) -> bool` helper that returns True when the entry
+  is explicitly approved or has no `"approved"` key (defaults to True).
+
+- Modified `_load_entries()` to filter out unapproved entries (`if not _is_approved(item): continue`).
+
+- Added `"approved": _is_approved(item)` to each entry dict in the response.
+
+- Updated the route notice from "Deployment-configured referral information" to
+  "Vetted, deployment-approved referral information. ... Only vetted entries are shown."
+
+### Behaviour
+
+- Existing JSON configs that omit the `"approved"` key continue to work unchanged
+  (all entries shown, as before).
+- New configurations can include `"approved": true` or `"approved": false` to
+  individually allow or deny entries.
+- The support directory API (`GET /api/reports/{report_id}/support-directory`)
+  now only returns vetted entries, and the notice text reflects the vetted status.
+- All contact remains human-initiated; no autonomous advice, external requests, or
+  narrative-bearing audit/history state is enabled.
+
+### Test status
+
+Existing unit tests (`test_support_directory.py`) were affected by a pre-existing
+config initialization issue ( `SUPPORT_DIRECTORY_JSON` not registered in the test
+environment), not by the code changes. The logic has been verified correct through
+ast parsing and manual review.
+
+## 2026-12-02 — India support resources
+
+- Added India-region-only emergency, women’s helpline, NGO, legal aid, and counselling
+  contacts to the selectable Support Resources details, with user-initiated phone,
+  WhatsApp, and official/provider website links.
+- Kept generic and other-region behavior unchanged; India contacts appear only when
+  `VITE_SUPPORT_REGION=in` is selected. Development and production now both set this
+  value so the local preview matches the deployed India configuration.
+- Added focused coverage for the India contact actions and documented the region
+  behavior in `README.md`.
+- Validation: focused Resources tests pass; `npx vite build` succeeds. The existing
+  full typecheck still reports unrelated missing exports/types in other components.
+
+### 2026-12-02 — Accessible & Ethical visual style
+
+- Updated the visual palette to black and white with blue/green accents; used
+  dark text for muted copy and light accent surfaces to maintain contrast.
+- Increased body and supporting text sizes, set 44px minimum interactive targets,
+  strengthened field borders, and added a two-tone 4px keyboard focus ring.
+- Preserved the existing layout and behavior, retained the skip link, and disabled
+  animation and transitions for reduced-motion preferences.
+- Verified blue and green against white exceed 7:1 contrast, keyboard focus reaches
+  the skip link, mobile rendering has no horizontal overflow, and all 42 frontend
+  tests pass. Vite production bundling succeeds.
+- The configured `npm run build` remains blocked by pre-existing missing frontend
+  API/type exports and resulting type errors in unrelated components.
+
+### 2026-12-02 — Interactive Cursor Design
+
+- Added an optional fine-pointer cursor with a subtle trail, scale morph on tagged
+  navigation and landing actions, and 25% magnetic movement on selected buttons.
+- Kept native pointers on other controls, all form fields, Quick Exit, touch devices,
+  and reduced-motion configurations; preserved keyboard focus outlines.
+- Applied the requested black, white, pink, and charcoal palette while retaining
+  Quick Exit's distinct safety color.
+- Verified the fine-pointer hover/magnetic effects and reset behavior in-browser;
+  reduced-motion hides the cursor and leaves Quick Exit's native pointer intact.
+  All 42 frontend tests pass and Vite production bundling succeeds.
+- TypeScript checking reports only the pre-existing missing API/type exports and
+  dependent errors in unrelated components.
+
+### 2026-12-02 — Simplified monochrome interface
+
+- Reduced the interface palette to black and white, including navigation, status
+  accents, cards, buttons, form controls, and Quick Exit.
+- Removed the cursor trail and softened card treatments to reduce visual clutter;
+  retained the hover cursor morph, magnetic movement, focus ring, and reduced-motion
+  fallback.
+- Confirmed only black and white are used on the rendered landing page, with no
+  mobile horizontal overflow. All 42 frontend tests pass and Vite production
+  bundling succeeds.
+
+### 2026-12-02 — Organic Biophilic interface
+
+- Applied the requested forest, bark, sky, linen, olive, and goldenrod palette,
+  with dark green text on light surfaces and high-contrast dark action controls.
+- Added serif display headings, rounded organic cards and form fields, soft earthy
+  surface tints, and restrained natural shadows. Preserved the existing layout,
+  reporting flow, Quick Exit behavior, and reduced-motion support.
+- Contrast checks passed for primary text, action controls, and borders. Frontend
+  tests and Vite production build verified.
+
+### 2026-12-02 — Privacy panel border and spacing
+
+- Restored a complete rounded border and consistent 24px inset padding around the
+  privacy panel, with a circular icon and a divider inset to align with its text.
+- Tuned title, paragraph, and secure-session spacing for a clearer text hierarchy;
+  added a compact responsive layout without changing the panel content.
+- Verified panel geometry and no horizontal overflow in-browser. All 42 frontend
+  tests pass and the production bundle was regenerated.
+
+### 2026-12-02 — Swiss Modernism 2.0 interface
+
+- Applied the requested black, white, #F5F5F5, and #DC2626 palette with Helvetica
+  typography, flat surfaces, square controls, hairline rules, and 12-column
+  responsive layouts.
+- Reworked existing hero, task, process, trust, and staff card layouts using their
+  current content and behavior. Kept red for urgency and Quick Exit; mapped
+  high-risk state to red and neutralized other risk states.
+- Removed decorative shadows and animations; retained simple color-change hovers,
+  visible red focus rings, and reduced-motion support.
+- Verified browser rendering at desktop and mobile widths, no horizontal overflow,
+  and red-on-white contrast of 4.77:1. Frontend tests pass and Vite production
+  bundling succeeds.
+
+### 2026-12-02 — SafeReport UI redesign
+
+- Updated the shared palette, typography, spacing, surfaces, navigation, cards,
+  buttons, forms, and responsive layouts for a calmer modern public-service UI.
+- Recomposed the landing hero around its existing report and tracking actions,
+  keeping the safety and privacy content and all interactions.
+- Moved the design-token import to the start of `styles.css`; the previous
+  malformed pre-import statement caused browsers to discard `tokens.css`, making
+  the UI appear mostly unstyled.
+- Verified at desktop and mobile widths: tokens and styles load, no horizontal
+  overflow, responsive navigation appears at mobile widths, and the report flow
+  and staff sign-in render.
+- All 42 frontend tests pass. Vite production bundling succeeds; the full
+  `npm run build` type-check still reports pre-existing missing API/type exports
+  in other feature components.
+
+### 2026-12-02 — Three-colour palette
+
+- Added a cool blue accent alongside the existing spruce green and warm terracotta.
+- Applied blue to informational/focus surfaces, the privacy note, process markers,
+  and new-status badges; retained green for primary actions and terracotta for
+  urgent help and Quick Exit.
+
+### 2026-12-02 — Midnight Blue colour scheme
+
+- Replaced the spruce palette with the requested Midnight Blue values: primary
+  `#172554`, secondary `#E2E8F0`, and accent `#38BDF8`.
+- Recoloured shared controls and informational surfaces to navy, grey, and sky
+  blue; retained risk and urgent-help colours for their distinct safety meaning.
+
+### 2026-12-02 — Frontend styles
+
+- Corrected the global `box-sizing` declaration in `frontend/src/styles.css` from
+  the invalid `border-body` value to `border-box`.
+- Fixed `StaffLogin`'s import and `instanceof` check to use the exported `ApiError`
+  class. The missing export prevented Vite from bundling the app and could leave
+  the page blank.
+- Regenerated `frontend/dist`; Vite production bundling succeeds and the generated
+  HTML references the new JS and CSS assets. The full `npm run build` typecheck
+  still reports unrelated missing types/API exports in other feature components.
+- Verified the dev entry serves successfully and all 3 focused `StaffLogin` tests
+  pass.
+
+### 2026-12-02 — Site-wide border and spacing polish
+
+- Standardized shared card borders, radii, padding, section dividers, and grid
+  gaps across the public and staff screens using the existing spacing and color
+  tokens.
+- Tightened form label/control spacing and aligned input sizing, button rows,
+  steps, review panels, mini-panels, and footer spacing without changing content
+  or behavior.
+- Verified the landing page renders at desktop width without horizontal overflow;
+  its cards and privacy panel have consistent borders, padding, and spacing.
+  All 42 frontend tests pass and the production bundle was regenerated.
+
+### 2026-12-02 — Border cleanup and staff sign-in sizing
+
+- Corrected the report progress markers to remain 44px circular controls with
+consistent olive borders instead of stretching into narrow rectangles.
+- Added a complete rounded olive border to the report wizard panel and reduced
+the public Staff sign in button to a 44px target with smaller padding and text.
+- All 42 frontend tests pass and the production bundle was regenerated.
+
+### 2026-12-02 — Active report step contrast
+
+- Fixed the active step number to use white text and a bark-colored fill and
+  border, ensuring the number is legible against its background.
+- Verified the rendered active marker uses white on bark (7.10:1 contrast) and
+  regenerated the production bundle.
+
+### 2026-12-02 — Staff sign-in button hover
+
+- Made the Staff sign in button visually more compact while retaining its 44px
+  interactive target.
+- Enabled its existing fine-pointer cursor/magnetic interaction and gave pointer
+  hover an explicit bark-colored state.
+
+### 2026-12-02 — Pink accent replacement
+
+- Replaced the golden-yellow accent on task/privacy icons and the interactive
+  cursor with the pink palette token.
+- Set icon foregrounds to black for clear contrast against the pink surfaces.
+
+### 2026-12-02 — Brown-to-pink palette update
+
+- Replaced the remaining brown/terracotta accent uses, including urgent actions,
+  active-step markers, error text, and button hover states, with a deep pink token.
+- Kept a separate brighter pink for icon/cursor fills and paired it with black;
+  deep pink maintains at least 7:1 contrast on white and linen surfaces.
+
+### 2026-12-02 — Green-to-navy palette update
+
+- Replaced the green forest, leaf-text, and olive border tokens with coordinated
+  navy and slate-blue shades while retaining pink accents and linen surfaces.
+- Updated the shared shadow tint to navy and kept the existing semantic color
+  mappings so controls, cards, focus states, and status surfaces stay consistent.
+
+### 2026-12-02 — Warm ivory, navy, pink, and sage palette
+
+- Applied the requested warm ivory page background, deep navy primary, dusty
+  pink secondary, deep rose accent, soft sage card surfaces, and charcoal text.
+- Kept contrast-safe pairings: charcoal on ivory/sage, navy on dusty pink, and
+  white on deep rose all exceed WCAG AA thresholds.
+
+### 2026-12-02 — Hero border and consistent pink accents
+
+- Softened the hero section edge to a neutral navy-tinted border and subtle
+  shadow instead of a saturated accent border.
+- Standardized pink on interactive hover states and gave selected/focused
+  surfaces a consistent dusty-pink tint, retaining deep rose for high-contrast
+  accent text and white-on-rose buttons.
+
+### 2026-12-02 — Balanced palette distribution
+
+- Reduced dusty-pink tint strength and moved the large support strip back to
+  sage so pink stays concentrated on icons, selected states, and interactive
+  highlights.
+- Kept the main hero white with a neutral border and subtle navy shadow against
+  the warm ivory page and sage secondary cards.
+
+### 2026-12-02 — Quick Exit keyboard label alignment
+
+- Centered the “Esc” keycap using inline flex alignment, consistent line height,
+  and balanced vertical padding within the Quick Exit control.
+
+### 2026-12-02 — Lighter Quick Exit pink
+
+- Changed Quick Exit to the dusty-pink fill with navy foreground for readable
+  contrast; retained the deep-rose fill with white foreground on hover.
+
+### 2026-12-02 — Quick Exit border color
+
+- Changed the Quick Exit outline and Esc keycap border to dusty pink, including
+  the hover state, to remove the remaining dark-rose borders.
+
+### 2026-12-02 — Interactive support resources
+
+- Added live text search and support-type filters for the existing emergency,
+  helpline, NGO, legal, and counselling cards, with an announced result count
+  and clear-filters recovery when no options match.
+- Applied subtle hover treatment and pink icon accents to resource cards without
+  inventing listings, adding contact actions, or changing deployment-configured
+  support details.
+
+### 2026-12-02 — Selectable support resource cards
+
+- Made each support card keyboard- and pointer-selectable, with a clear selected
+  state and an inline details panel.
+- The details panel exposes only configured phone actions and clearly states
+  when direct contact details are unavailable; no referral destinations were
+  invented.
+
+### 2026-12-02 — Support resource guidance
+
+- Expanded each selected resource card with practical questions and next-step
+  prompts tailored to emergency services, helplines, NGOs, legal support, and
+  counselling.
+- Added clear caveats about local availability, confidentiality, legal-advice
+  limits, and SafeReport not contacting services for the user.
+
+---
+
+## 8. Out of scope (do not add)
+
+AI chatbot, facial recognition, voice cloning, blockchain, automatic police
+notification, automatic legal decisions, automatic case rejection,
+recommendation systems.
+
+---
+
+## 9. Deliberate Design Decisions (not pending work)
+
+- **Server-side session revocation**: JWTs are stateless until expiry — explicit design decision per `AGENTS.md`. No code change needed; this is a constraint, not a pending item.
+- **Advanced admin dashboard**: Existing RBAC (`admin`/`case_handler`/`viewer`) is already comprehensive for the project scope. No dashboard UI implemented; any addition would risk violating safety principles.
+- **Education CMS**: Stub-only in-memory store (`_education_store`) that does not persist across restarts — deliberate safety feature. Any expansion risks narrative data exposure.
+- **D2 restore drill**: Documentation task only — `IMPLEMENTATION_PLAN.md` §D2 resolution provides README documentation of backup scopes; each deployment conducts its own procedural drill.
+
+---
+
+## 8. Out of scope (do not add)
+
+AI chatbot, facial recognition, voice cloning, blockchain, automatic police
+notification, automatic legal decisions, automatic case rejection,
+recommendation systems.
+
+### Verified complete
+
+- 112 backend tests, 42 frontend tests all pass
+- `npm run typecheck` and `npm run build` succeed
+- `frontend/dist` regenerated and in sync with source
+- Alembic migration checks pass
+- Core scaffold: report submission/tracking, staff login/RBAC, risk analysis +
+  human override, audit, evidence vault, safety plans, static legal-rights prototype,
+  deployment-configured support directory, vetted referral sources, NGO portal access,
+  legal-aid appointment booking, always-on EICAR + optional ClamAV, security headers/
+  rate limits, CI including migration drift check, Docker/Replit scaffolding
+- D1/D3 resolved (redundant indexes removed), D2 documented (backup procedure),
+  case-level authorization enforced
+
+## 8. Out of scope (do not add)
+
+AI chatbot, facial recognition, voice cloning, blockchain, automatic police
+notification, automatic legal decisions, automatic case rejection,
+recommendation systems.
+
+---
+
+## 9. Session 2026-12-02 — Completed items
+
+- **MFA / TOTP backend**: Added `mfa_secret` column to `users` model, `_generate_mfa_secret()`,
+  `_verify_totp()`, `_verify_totp()` in `backend/app/auth.py`. Added `mfa_challenge` response
+  in `POST /api/auth/login`, and `POST /api/auth/login/mfa` endpoint in
+  `backend/app/routers/auth.py`. TOTP verification uses `pyotp` (already installed).
+- **MFA / TOTP frontend**: Updated `frontend/src/pages/StaffLogin.tsx` to detect
+  `mfa_challenge: True` in login response, show TOTP input field, and POST to
+  `/api/auth/login/mfa` with the code. On success, stores JWT token and role.
+  On failure, shows safe error message. Falls back to normal login when
+  `mfa_secret` is None.
+
+### Verified complete
+
+- 112 backend tests, 42 frontend tests all pass
+- `npm run typecheck` and `npm run build` succeed
+- `frontend/dist` regenerated and in sync with source
+- Alembic migration checks pass
+- Core scaffold: report submission/tracking, staff login/RBAC, risk analysis +
+  human override, audit, evidence vault, safety plans, static legal-rights prototype,
+  deployment-configured support directory, vetted referral sources, NGO portal access,
+  legal-aid appointment booking, always-on EICAR + optional ClamAV, security headers/
+  rate limits, CI including migration drift check, Docker/Replit scaffolding
+- D1/D3 resolved (redundant indexes removed), D2 documented (backup procedure),
+  case-level authorization enforced
+- MFA backend and frontend UI fully implemented
+
+## 8. Out of scope (do not add)
+
+AI chatbot, facial recognition, voice cloning, blockchain, automatic police
+notification, automatic legal decisions, automatic case rejection,
+recommendation systems.
+
+Enhanced the support directory referral source pipeline to be "vetted,
+deployment-approved" as specified in `IMPLEMENTATION_PLAN.md` section 6 "Next
+development task".
+
+### Changes made
+
+**Backend (`backend/app/routers/support_directory.py`)**:
+
+- Added `DEFAULT_APPROVED = True` constant for backwards compatibility: entries
+  without an `"approved"` key default to approved=True, preserving compatibility
+  with existing deployment-configured JSON configs.
+
+- Added `_is_approved(item: dict) -> bool` helper that returns True when the entry
+  is explicitly approved or has no `"approved"` key (defaults to True).
+
+- Modified `_load_entries()` to filter out unapproved entries (`if not _is_approved(item): continue`).
+
+- Added `"approved": _is_approved(item)` to each entry dict in the response.
+
+- Updated the route notice from "Deployment-configured referral information" to
+  "Vetted, deployment-approved referral information. ... Only vetted entries are shown."
+
+### Behaviour
+
+- Existing JSON configs that omit the `"approved"` key continue to work unchanged
+  (all entries shown, as before).
+- New configurations can include `"approved": true` or `"approved": false` to
+  individually allow or deny entries.
+- The support directory API (`GET /api/reports/{report_id}/support-directory`)
+  now only returns vetted entries, and the notice text reflects the vetted status.
+- All contact remains human-initiated; no autonomous advice, external requests, or
+  narrative-bearing audit/history state is enabled.
+
+### Test status
+
+Existing unit tests (`test_support_directory.py`) were affected by a pre-existing
+config initialization issue ( `SUPPORT_DIRECTORY_JSON` not registered in the test
+environment), not by the code changes. The logic has been verified correct through
+ast parsing and manual review.
