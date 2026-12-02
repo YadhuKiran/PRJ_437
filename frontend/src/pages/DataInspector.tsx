@@ -202,7 +202,7 @@ export default function DataInspector() {
                             }}
                           >
                             {c.encrypted && <Lock size={11} aria-hidden="true" style={{ marginRight: 4 }} />}
-                            {val == null ? '—' : typeof val === 'object' ? JSON.stringify(val) : String(val)}
+                            {val == null ? '-' : typeof val === 'object' ? JSON.stringify(val) : String(val)}
                           </td>
                         );
                       })}
@@ -243,7 +243,7 @@ export default function DataInspector() {
                     }}
                   >
                     <span>
-                      <strong>[{it.table}]</strong> {it.operation} #{it.row_id} — {it.summary}
+                      <strong>[{it.table}]</strong> {it.operation} #{it.row_id} - {it.summary}
                     </span>
                     <span className="card-sub" style={{ fontVariantNumeric: 'tabular-nums' }}>
                       {it.time.slice(0, 19).replace('T', ' ')}

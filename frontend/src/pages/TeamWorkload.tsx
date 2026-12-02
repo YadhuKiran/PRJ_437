@@ -167,7 +167,7 @@ export default function TeamWorkload() {
             <ol style={{ margin: '8px 0 0', paddingLeft: 20, display: 'grid', gap: 4 }}>
               {preview.slice(0, 5).map((c, idx) => (
                 <li key={c.id} style={{ fontSize: 13 }}>
-                  <strong>{c.username}</strong>{idx === 0 ? ' (Next)' : ''} — {c.explanation}
+                  <strong>{c.username}</strong>{idx === 0 ? ' (Next)' : ''} - {c.explanation}
                 </li>
               ))}
             </ol>
@@ -208,7 +208,7 @@ export default function TeamWorkload() {
                           >
                             {h.is_available ? 'On duty' : 'Off duty'}
                           </button>
-                        ) : '—'}
+                        ) : '-'}
                       </td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -224,8 +224,8 @@ export default function TeamWorkload() {
                           : <span className="sla-chip ok">0</span>}
                       </td>
                       <td>{h.needs_review_count}</td>
-                      <td>{h.avg_first_response_minutes != null ? `${h.avg_first_response_minutes}m` : '—'}</td>
-                      <td>{h.median_first_response_minutes != null ? `${h.median_first_response_minutes}m` : '—'}</td>
+                      <td>{h.avg_first_response_minutes != null ? `${h.avg_first_response_minutes}m` : '-'}</td>
+                      <td>{h.median_first_response_minutes != null ? `${h.median_first_response_minutes}m` : '-'}</td>
                       <td>{h.closed_last_30_days}</td>
                     </tr>
                   );

@@ -9,10 +9,10 @@ from ..audit import audit
 router = APIRouter(tags=["resources"])
 
 RESOURCES = [
-    {"name": "Emergency (India)", "detail": "112 — National Emergency Response Support System (police, fire, medical), 24/7."},
-    {"name": "Women Helpline (India)", "detail": "181 — 24/7 toll-free helpline for women in distress across India."},
-    {"name": "Women Police Helpline (India)", "detail": "1091 — Direct police helpline for women."},
-    {"name": "NCW Helpline (India)", "detail": "7827-170-170 / 011-26942369 — National Commission for Women (24/7 support)."},
+    {"name": "Emergency (India)", "detail": "112 - National Emergency Response Support System (police, fire, medical), 24/7."},
+    {"name": "Women Helpline (India)", "detail": "181 - 24/7 toll-free helpline for women in distress across India."},
+    {"name": "Women Police Helpline (India)", "detail": "1091 - Direct police helpline for women."},
+    {"name": "NCW Helpline (India)", "detail": "7827-170-170 / 011-26942369 - National Commission for Women (24/7 support)."},
     {"name": "Safety planning", "detail": "Keep copies of IDs/documents with a trusted person; plan a safe exit route."},
     {"name": "Digital safety", "detail": "Use a safe device or private browser; use Quick Exit and clear history if monitored."},
 ]

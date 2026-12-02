@@ -37,7 +37,7 @@ class Report(Base):
     loc_kind = Column(String(30), nullable=True)  # incident | reporter_current
     loc_precise = Column(EncryptedText(), nullable=True)
     incident_date = Column(String(50), nullable=True)
-    description = Column(EncryptedText(), nullable=False)  # victim narrative — encrypted at rest, NEVER log
+    description = Column(EncryptedText(), nullable=False)  # victim narrative - encrypted at rest, NEVER log
     tracking_passphrase_hash = Column(String(128), nullable=True)
     tracking_salt = Column(String(64), nullable=True)
     status = Column(String(20), nullable=False, default="new")  # new|under_review|closed
@@ -79,7 +79,7 @@ class RiskAssessment(Base):
     rules_version = Column(String(30), nullable=True)
     thresholds = Column(JSON, nullable=True)
     trace = Column(JSON, nullable=True)
-    # Human override (decision support only — AI never decides finally)
+    # Human override (decision support only - AI never decides finally)
     human_override = Column(String(10), nullable=True)
     override_reason = Column(Text, nullable=True)
     override_by = Column(Integer, ForeignKey("users.id"), nullable=True)
@@ -104,7 +104,7 @@ class CaseEvent(Base):
     report_id = Column(Integer, ForeignKey("reports.id", ondelete="CASCADE"), nullable=False)
     actor_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     event_type = Column(String(40), nullable=False)
-    meta = Column(JSON, nullable=True)  # metadata only — NEVER narrative or note text
+    meta = Column(JSON, nullable=True)  # metadata only - NEVER narrative or note text
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 

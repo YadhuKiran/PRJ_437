@@ -58,7 +58,7 @@ export default function AuditLog() {
   return (
     <div className="fade-in">
       <h2 style={{ fontSize: 'var(--fs-section)', color: 'var(--navy-900)' }}>Audit logs</h2>
-      <p className="card-sub">Sensitive victim information is never shown here — actions and metadata only.</p>
+      <p className="card-sub">Sensitive victim information is never shown here - actions and metadata only.</p>
       <BentoGrid>
         {events.length === 0 ? (
           <BentoCard span="span-12" label="No activity">

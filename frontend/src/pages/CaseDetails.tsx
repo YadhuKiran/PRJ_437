@@ -1008,9 +1008,9 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
                     {rev.changed_fields.map((field) => (
                       <div key={field} style={{ fontSize: 13, marginTop: 2 }}>
                         <strong>{field}:</strong>{' '}
-                        <span style={{ color: '#6b7280' }}>{String(rev.old_values[field] ?? '—')}</span>
+                        <span style={{ color: '#6b7280' }}>{String(rev.old_values[field] ?? '-')}</span>
                         {' → '}
-                        <span>{String(rev.new_values[field] ?? '—')}</span>
+                        <span>{String(rev.new_values[field] ?? '-')}</span>
                       </div>
                     ))}
                   </li>
@@ -1088,7 +1088,7 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
                   Pathway: <strong>{String(a.jev_answers?.support_pathway?.answer || 'general')}</strong>
                 </p>
                 <p className="card-sub" style={{ margin: '4px 0' }}>
-                  Next step: {String(a.jev_answers?.suggested_next_step?.answer || '—')}
+                  Next step: {String(a.jev_answers?.suggested_next_step?.answer || '-')}
                 </p>
                 <p className="card-sub" style={{ fontSize: 12 }}>
                   Source:{' '}
@@ -1112,7 +1112,7 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
             <BentoCard span="span-12" label="Stale decision support notice">
               <div role="note" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                 <div>
-                  <strong>Updated by reporter</strong> — report details changed after this decision support ran.
+                  <strong>Updated by reporter</strong> - report details changed after this decision support ran.
                 </div>
                 {isOwnerOrAdmin && (
                   <button className="btn" onClick={generateAi} disabled={aiBusy}>
@@ -1136,7 +1136,7 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
             ) : (
               <div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-                  <span className="stat-num">{a.risk_score ?? '—'}</span>
+                  <span className="stat-num">{a.risk_score ?? '-'}</span>
                   <span className="card-sub">/ 100 · {a.risk_level}</span>
                 </div>
                 <ScoreBar score={a.risk_score} level={a.risk_level} />
@@ -1201,10 +1201,10 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
                         {isNoul ? (
                           <div className="prob-track"><div className="prob-fill" style={{ width: `${pct}%` }} /></div>
                         ) : (
-                          <strong style={{ fontSize: 13, textTransform: 'capitalize' }}>{String(ans.answer || '—')}</strong>
+                          <strong style={{ fontSize: 13, textTransform: 'capitalize' }}>{String(ans.answer || '-')}</strong>
                         )}
                         <span style={{ fontSize: 12, textAlign: 'right' }}>
-                          {isNoul ? `${pct}%` : ans.confidence != null ? `${Math.round(ans.confidence * 100)}%` : '—'}
+                          {isNoul ? `${pct}%` : ans.confidence != null ? `${Math.round(ans.confidence * 100)}%` : '-'}
                         </span>
                       </div>
                     );
@@ -1240,7 +1240,7 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
                   {(a.trace || []).map((st, idx) => (
                     <li key={`${st.step}-${idx}`} style={{ fontSize: 13 }}>
                       <strong>{st.step.replace(/_/g, ' ')}</strong>{' '}
-                      <span className="sla-chip soon" style={{ fontSize: 11 }}>{st.source}</span> — {st.detail}
+                      <span className="sla-chip soon" style={{ fontSize: 11 }}>{st.source}</span> - {st.detail}
                     </li>
                   ))}
                 </ol>
@@ -1252,7 +1252,7 @@ export default function CaseDetails({ id, onBack }: { id: number; onBack: () => 
             <BentoCard span="span-12" label="Human override">
               <Eyebrow>Human Override</Eyebrow>
               {a.human_override && (
-                <p>Current override: <strong>{a.human_override}</strong> — {a.override_reason}</p>
+                <p>Current override: <strong>{a.human_override}</strong> - {a.override_reason}</p>
               )}
               <form onSubmit={saveOverride} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
                 <select value={override} onChange={(e) => setOverride(e.target.value)}>

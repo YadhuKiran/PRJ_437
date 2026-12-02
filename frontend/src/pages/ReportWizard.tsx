@@ -3,6 +3,7 @@ import { ArrowRight, ArrowLeft, CheckCircle2, Lock, MapPin } from 'lucide-react'
 import { api } from '../api';
 import { BentoGrid, BentoCard, Eyebrow } from '../components/ui';
 import StepIndicator from '../components/StepIndicator';
+import { t, useLang } from '../i18n';
 import INDIA_CITIES from '../data/india_cities.json';
 
 interface CityEntry {
@@ -32,13 +33,13 @@ function nearestCityOffline(lat: number, lon: number): CityEntry | null {
   return best;
 }
 
-const STEPS = ['Incident', 'Details', 'Contact', 'Review'];
-
 export default function ReportWizard({
   onDone,
 }: {
   onDone: (caseId: string, passphrase?: string) => void;
 }) {
+  const lang = useLang();
+  const steps = [t(lang, 'rw_step_0'), t(lang, 'rw_step_1'), t(lang, 'rw_step_2'), t(lang, 'rw_step_3')];
   const [step, setStep] = useState(0);
   const [description, setDescription] = useState('');
   const [reporterType, setReporterType] = useState('victim');
@@ -127,43 +128,43 @@ export default function ReportWizard({
 
   return (
     <div className="fade-in">
-      <h2 style={{ fontSize: 'var(--fs-section)', color: 'var(--navy-900)' }}>Report an incident</h2>
-      <p className="card-sub">Only provide information you feel safe sharing. You can stay anonymous.</p>
-      <StepIndicator steps={STEPS} current={step} />
+      <h2 style={{ fontSize: 'var(--fs-section)', color: 'var(--navy-900)' }}>{t(lang, 'rw_title')}</h2>
+      <p className="card-sub">{t(lang, 'rw_sub')}</p>
+      <StepIndicator steps={steps} current={step} />
 
       <BentoGrid>
-        <BentoCard span="span-12" label={`Step ${step + 1}: ${STEPS[step]}`}>
-          <Eyebrow>{`0${step + 1} / 0${STEPS.length} · ${STEPS[step]}`}</Eyebrow>
+        <BentoCard span="span-12" label={`Step ${step + 1}: ${steps[step]}`}>
+          <Eyebrow>{`0${step + 1} / 0${steps.length} · ${steps[step]}`}</Eyebrow>
 
           {step === 0 && (
             <div className="field">
-              <h3>What happened?</h3>
-              <p className="card-sub">Describe the incident in your own words.</p>
+              <h3>{t(lang, 'rw_what_happened')}</h3>
+              <p className="card-sub">{t(lang, 'rw_describe')}</p>
               <label htmlFor="rw-desc" className="sr-only">Incident description</label>
               <textarea
                 id="rw-desc" value={description} onChange={(e) => setDescription(e.target.value)}
-                placeholder="You don't need to use formal language…"
+                placeholder={t(lang, 'rw_desc_ph')}
               />
-              <p className="hint">Minimum 10 characters so staff can understand and help.</p>
+              <p className="hint">{t(lang, 'rw_min_chars')}</p>
             </div>
           )}
 
           {step === 1 && (
             <div className="field">
-              <h3>A few details</h3>
-              <label htmlFor="rw-type">I am reporting as</label>
+              <h3>{t(lang, 'rw_details_title')}</h3>
+              <label htmlFor="rw-type">{t(lang, 'rw_reporting_as')}</label>
               <select id="rw-type" value={reporterType} onChange={(e) => setReporterType(e.target.value)}>
-                <option value="victim">The person affected</option>
-                <option value="anonymous">Anonymously</option>
-                <option value="third_party">On behalf of someone else</option>
+                <option value="victim">{t(lang, 'rw_type_victim')}</option>
+                <option value="anonymous">{t(lang, 'rw_type_anon')}</option>
+                <option value="third_party">{t(lang, 'rw_type_third')}</option>
               </select>
-              <label htmlFor="rw-loc">Location <span className="hint">(optional)</span></label>
+              <label htmlFor="rw-loc">{t(lang, 'rw_location')} <span className="hint">{t(lang, 'rw_optional')}</span></label>
               <input
                 id="rw-loc"
                 list="rw-cities"
                 value={location}
                 onChange={(e) => { setLocation(e.target.value); setLocCity(e.target.value); setLocKind('incident'); }}
-                placeholder="City or area"
+                placeholder={t(lang, 'rw_loc_ph')}
               />
               <datalist id="rw-cities">
                 {(INDIA_CITIES as CityEntry[]).map((c) => (
@@ -171,80 +172,80 @@ export default function ReportWizard({
                 ))}
               </datalist>
               {reporterType === 'third_party' && (
-                <p className="hint">Reporting on behalf of someone else: location is optional — share only what you know is safe.</p>
+                <p className="hint">Reporting on behalf of someone else: location is optional - share only what you know is safe.</p>
               )}
               {reporterType === 'anonymous' && (
                 <p className="hint">Anonymous reports can still include a city or area without sharing contact details.</p>
               )}
-              <div style={{ marginTop: 8, padding: 10, borderRadius: 8, border: '1px solid var(--line)', background: '#f7f8fa' }}>
+              <div style={{ marginTop: 8, padding: 10, borderRadius: 8, border: '1px solid var(--line)', background: 'var(--bg)' }}>
                 <button type="button" className="btn secondary" onClick={useCurrentArea}>
-                  <MapPin size={15} aria-hidden="true" /> Use my current area
+                  <MapPin size={15} aria-hidden="true" /> {t(lang, 'rw_use_area')}
                 </button>
                 <p className="hint" style={{ marginTop: 6, marginBottom: 4 }}>
-                  By clicking this, you consent to sharing an approximate area (rounded to city level). Typing an area is safer on a shared or monitored device.
+                  {t(lang, 'rw_area_hint')}
                 </p>
                 {geoNote && <p className="card-sub" style={{ margin: '4px 0', fontSize: 13 }}>{geoNote}</p>}
                 {rawCoords && (
                   <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, marginTop: 6, fontWeight: 400 }}>
                     <input type="checkbox" checked={shareExact} onChange={(e) => setShareExact(e.target.checked)} />
-                    Share my exact location so help can reach me (stored encrypted; staff must click to reveal)
+                    {t(lang, 'rw_exact_loc')}
                   </label>
                 )}
               </div>
-              <label htmlFor="rw-date" style={{ marginTop: 10 }}>Approximate date <span className="hint">(optional)</span></label>
-              <input id="rw-date" value={incidentDate} onChange={(e) => setIncidentDate(e.target.value)} placeholder="e.g. Yesterday evening" />
+              <label htmlFor="rw-date" style={{ marginTop: 10 }}>{t(lang, 'rw_approx_date')} <span className="hint">{t(lang, 'rw_optional')}</span></label>
+              <input id="rw-date" value={incidentDate} onChange={(e) => setIncidentDate(e.target.value)} placeholder={t(lang, 'rw_date_ph')} />
             </div>
           )}
 
           {step === 2 && (
             <div className="field">
-              <h3>How can staff reach you?</h3>
+              <h3>{t(lang, 'rw_reach_title')}</h3>
               <p className="card-sub">
                 {reporterType === 'anonymous'
-                  ? 'You chose anonymous reporting — no contact needed. You can still continue.'
-                  : 'Optional. Leave blank if it is safer not to share contact details.'}
+                  ? t(lang, 'rw_anon_contact_note')
+                  : t(lang, 'rw_opt_contact_note')}
               </p>
-              <label htmlFor="rw-contact">Contact <span className="hint">(optional)</span></label>
+              <label htmlFor="rw-contact">{t(lang, 'rw_contact_label')} <span className="hint">{t(lang, 'rw_optional')}</span></label>
               <input
                 id="rw-contact" value={contact} onChange={(e) => setContact(e.target.value)}
-                placeholder="Phone or email — only if safe" disabled={reporterType === 'anonymous'}
+                placeholder={t(lang, 'rw_contact_ph')} disabled={reporterType === 'anonymous'}
               />
               {reporterType !== 'anonymous' && (
                 <>
                   <fieldset style={{ border: 'none', padding: 0, margin: '12px 0 6px' }}>
-                    <legend style={{ fontWeight: 600, fontSize: 14, marginBottom: 6 }}>Safe ways to reach you</legend>
+                    <legend style={{ fontWeight: 600, fontSize: 14, marginBottom: 6 }}>{t(lang, 'rw_safe_ways')}</legend>
                     <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
                       <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 400 }}>
                         <input type="checkbox" checked={safeToCall} onChange={(e) => setSafeToCall(e.target.checked)} />
-                        Safe to call
+                        {t(lang, 'rw_safe_call')}
                       </label>
                       <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 400 }}>
                         <input type="checkbox" checked={safeToText} onChange={(e) => setSafeToText(e.target.checked)} />
-                        Safe to text
+                        {t(lang, 'rw_safe_text')}
                       </label>
                       <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 400 }}>
                         <input type="checkbox" checked={safeToEmail} onChange={(e) => setSafeToEmail(e.target.checked)} />
-                        Safe to email
+                        {t(lang, 'rw_safe_email')}
                       </label>
                     </div>
                   </fieldset>
-                  <label htmlFor="rw-best-time">Best time to contact <span className="hint">(optional)</span></label>
+                  <label htmlFor="rw-best-time">{t(lang, 'rw_best_time')} <span className="hint">{t(lang, 'rw_optional')}</span></label>
                   <input
                     id="rw-best-time" value={bestTime} onChange={(e) => setBestTime(e.target.value)}
-                    placeholder="e.g. Weekdays 10am–2pm"
+                    placeholder={t(lang, 'rw_best_time_ph')}
                   />
                 </>
               )}
               <p className="hint" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Lock size={13} aria-hidden="true" /> Contact details are visible only to authorized case handlers.
+                <Lock size={13} aria-hidden="true" /> {t(lang, 'rw_contact_privacy')}
               </p>
             </div>
           )}
 
           {step === 3 && (
             <div>
-              <h3>Review before submitting</h3>
-              <p className="card-sub">Reporting as: <strong>{reporterType.replace('_', ' ')}</strong></p>
+              <h3>{t(lang, 'rw_review_title')}</h3>
+              <p className="card-sub">{t(lang, 'rw_review_as')} <strong>{reporterType.replace('_', ' ')}</strong></p>
               <p style={{ whiteSpace: 'pre-wrap', background: 'var(--card-warm)', border: '1px solid var(--line)', borderRadius: 'var(--r-inner)', padding: 14 }}>
                 {description}
               </p>
@@ -260,7 +261,7 @@ export default function ReportWizard({
                   padding: 12,
                   borderRadius: 'var(--r-inner)',
                   border: '1px solid var(--line)',
-                  background: 'var(--bg-soft, #f8fafc)',
+                  background: 'var(--card-warm)',
                   fontWeight: 400,
                   fontSize: 14,
                 }}
@@ -271,11 +272,7 @@ export default function ReportWizard({
                   onChange={(e) => setAiConsent(e.target.checked)}
                   style={{ marginTop: 3 }}
                 />
-                <span>
-                  I understand this report may be analyzed by AI to help authorized staff prioritize
-                  urgent cases. Human staff review and make all decisions; submitting does not
-                  automatically contact police.
-                </span>
+                <span>{t(lang, 'rw_ai_consent')}</span>
               </label>
               {msg && <p className="error-text" role="alert">{msg}</p>}
             </div>
@@ -286,17 +283,17 @@ export default function ReportWizard({
           <div style={{ display: 'flex', gap: 10, marginTop: 20, flexWrap: 'wrap' }}>
             {step > 0 && (
               <button className="btn ghost" onClick={() => { setStep(step - 1); setMsg(''); }}>
-                <ArrowLeft size={16} aria-hidden="true" /> Back
+                <ArrowLeft size={16} aria-hidden="true" /> {t(lang, 'rw_back')}
               </button>
             )}
-            {step < STEPS.length - 1 && (
+            {step < steps.length - 1 && (
               <button className="btn" onClick={() => setStep(step + 1)} disabled={!canNext}>
-                Continue <ArrowRight size={16} aria-hidden="true" />
+                {t(lang, 'rw_continue')} <ArrowRight size={16} aria-hidden="true" />
               </button>
             )}
-            {step === STEPS.length - 1 && (
+            {step === steps.length - 1 && (
               <button className="btn" onClick={submit} disabled={sending || !canNext || !aiConsent}>
-                {sending ? 'Submitting…' : (<><CheckCircle2 size={16} aria-hidden="true" /> Submit securely</>)}
+                {sending ? t(lang, 'rw_submitting') : (<><CheckCircle2 size={16} aria-hidden="true" /> {t(lang, 'rw_submit')}</>)}
               </button>
             )}
           </div>

@@ -128,7 +128,7 @@ def export_case_brief_pdf(
     status_disp = "Solved" if r.status == "closed" else r.status.replace("_", " ")
 
     story = [
-        Paragraph(f"<b>SafeReport Case Brief ({m.upper()}) — {r.case_id}</b>", _STYLES["Heading2"]),
+        Paragraph(f"<b>SafeReport Case Brief ({m.upper()}) - {r.case_id}</b>", _STYLES["Heading2"]),
         Spacer(1, 6),
         _tbl([
             ["Case ID", "Created", "Status", "Owner", "SLA Due", "Final Band"],
@@ -137,7 +137,7 @@ def export_case_brief_pdf(
                 r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else "",
                 status_disp,
                 users.get(r.assigned_to, "Unassigned") if r.assigned_to else "Unassigned",
-                r.sla_due_at.strftime("%Y-%m-%d %H:%M") if r.sla_due_at else "—",
+                r.sla_due_at.strftime("%Y-%m-%d %H:%M") if r.sla_due_at else "-",
                 f"{band} ({ra.risk_score})" if (ra and ra.risk_score is not None) else band,
             ],
         ]),
@@ -183,7 +183,7 @@ def export_case_brief_pdf(
                     [
                         qid,
                         str(v.get("answer", "")),
-                        f"{int(round(v['confidence'] * 100))}%" if isinstance(v.get("confidence"), (int, float)) else "—",
+                        f"{int(round(v['confidence'] * 100))}%" if isinstance(v.get("confidence"), (int, float)) else "-",
                         str(ra.jev_source or "offline"),
                         str(ra.jev_model or "local-rules"),
                     ]
@@ -203,7 +203,7 @@ def export_case_brief_pdf(
             story.append(Spacer(1, 10))
 
         if ra.human_override:
-            story.append(Paragraph(f"<b>Human Override:</b> {ra.human_override} — {ra.override_reason or ''}", _STYLES["Normal"]))
+            story.append(Paragraph(f"<b>Human Override:</b> {ra.human_override} - {ra.override_reason or ''}", _STYLES["Normal"]))
             story.append(Spacer(1, 8))
 
     if m == "internal":
@@ -366,7 +366,7 @@ def export_admin_report_pdf(
                 str(ins["unassigned_high_count"]),
                 str(ins["overdue_count"]),
                 f"{ins['sla_compliance_pct']}%",
-                f"{ins['median_first_response_minutes']}m" if ins["median_first_response_minutes"] is not None else "—",
+                f"{ins['median_first_response_minutes']}m" if ins["median_first_response_minutes"] is not None else "-",
             ],
         ]),
         Spacer(1, 10),
@@ -386,8 +386,8 @@ def export_admin_report_pdf(
                 str(ins["human_vs_ai"]["overridden_count"]),
                 f"{ins['jev']['live_share']}%",
                 f"{ins['jev']['offline_share']}%",
-                str(ins["jev"]["avg_confidence"]) if ins["jev"]["avg_confidence"] is not None else "—",
-                f"{ins['jev']['avg_latency_ms']}ms" if ins["jev"]["avg_latency_ms"] is not None else "—",
+                str(ins["jev"]["avg_confidence"]) if ins["jev"]["avg_confidence"] is not None else "-",
+                f"{ins['jev']['avg_latency_ms']}ms" if ins["jev"]["avg_latency_ms"] is not None else "-",
             ],
         ]),
     ]

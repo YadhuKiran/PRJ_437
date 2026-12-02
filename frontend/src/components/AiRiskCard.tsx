@@ -7,7 +7,7 @@ import type { Analysis } from '../types';
 function yn(v: boolean | null | undefined) {
   if (v === true) return 'Detected';
   if (v === false) return 'Not mentioned';
-  return '—';
+  return '-';
 }
 
 /* Distinctive analytical AI card: score, indicators, explanation, human override.
@@ -100,12 +100,12 @@ export default function AiRiskCard({ reportId }: { reportId: number }) {
       <Eyebrow>AI Risk Assessment</Eyebrow>
       {!a.ai_available && (
         <p role="alert" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <ShieldAlert size={16} aria-hidden="true" /> AI unavailable — manual review required.
+          <ShieldAlert size={16} aria-hidden="true" /> AI unavailable - manual review required.
         </p>
       )}
       <div className="risk-word">{a.risk_level}</div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, margin: '8px 0' }}>
-        <span className="score-big">{a.risk_score ?? '—'}</span>
+        <span className="score-big">{a.risk_score ?? '-'}</span>
         <span className="score-max">/ 100</span>
       </div>
       <ScoreBar score={a.risk_score} level={a.risk_level} />
@@ -140,7 +140,7 @@ export default function AiRiskCard({ reportId }: { reportId: number }) {
 
       {a.human_override && (
         <p style={{ background: 'rgba(255,255,255,.1)', borderRadius: 12, padding: '10px 14px' }}>
-          Staff override: <strong>{a.human_override}</strong> — {a.override_reason}
+          Staff override: <strong>{a.human_override}</strong> - {a.override_reason}
         </p>
       )}
 
@@ -153,7 +153,7 @@ export default function AiRiskCard({ reportId }: { reportId: number }) {
           <label htmlFor="ai-rsn" className="sr-only">Override reason</label>
           <input
             id="ai-rsn" value={reason} onChange={(e) => setReason(e.target.value)}
-            placeholder="Reason — required" style={{ marginTop: 8 }}
+            placeholder="Reason - required" style={{ marginTop: 8 }}
           />
           <div style={{ marginTop: 10 }}>
             <button className="btn secondary" onClick={sendOverride} disabled={reason.trim().length < 5}>

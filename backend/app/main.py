@@ -54,7 +54,7 @@ def _startup_init_db():
         if is_production():
             validate_prod_config(db)
         elif is_dev_secret():
-            print("WARN: JWT_SECRET is a dev default — set a strong secret in env/Replit Secrets")
+            print("WARN: JWT_SECRET is a dev default - set a strong secret in env/Replit Secrets")
         if RETENTION_DAYS > 0:
             purge_expired_closed_reports(db)
     finally:

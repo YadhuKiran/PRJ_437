@@ -1,4 +1,4 @@
-"""Pydantic schemas — also used to VALIDATE all AI output."""
+"""Pydantic schemas - also used to VALIDATE all AI output."""
 from typing import List, Optional
 from pydantic import BaseModel, Field
 

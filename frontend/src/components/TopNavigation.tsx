@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { ShieldCheck, Bell, Menu, X, LogOut } from 'lucide-react';
+import { ShieldCheck, Bell, Menu, X, LogOut, Sun, Moon } from 'lucide-react';
 import type { PublicView, StaffView } from '../types';
 import { LANG_LABELS, t, type Lang } from '../i18n';
 
 type View = PublicView | StaffView;
 
 export default function TopNavigation({
-  mode, view, goPublic, goStaff, logged, urgentCount, onLogout, lang, setLang, onDisguise,
+  mode, view, goPublic, goStaff, logged, urgentCount, onLogout, lang, setLang, onDisguise, theme = 'light', onToggleTheme,
 }: {
   mode: 'public' | 'staff';
   view: View;
@@ -18,6 +18,8 @@ export default function TopNavigation({
   lang: Lang;
   setLang: (l: Lang) => void;
   onDisguise: () => void;
+  theme?: 'light' | 'dark';
+  onToggleTheme?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const username = localStorage.getItem('username') || '';
@@ -68,6 +70,18 @@ export default function TopNavigation({
         ) : <span />}
 
         <div className="topbar-right">
+          {onToggleTheme && (
+            <button
+              className="btn ghost"
+              style={{ padding: '6px 10px', fontSize: 13 }}
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? t(lang, 'theme_light') : t(lang, 'theme_dark')}
+              title={theme === 'dark' ? t(lang, 'theme_light') : t(lang, 'theme_dark')}
+            >
+              {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
+              <span>{theme === 'dark' ? t(lang, 'theme_light') : t(lang, 'theme_dark')}</span>
+            </button>
+          )}
           {mode === 'public' && (
             <>
               <select

@@ -117,7 +117,7 @@ export default function Insights({
         <StatCard
           label="SLA & response"
           value={`${data.sla_compliance_pct}%`}
-          sub={`Median response: ${data.median_first_response_minutes != null ? `${data.median_first_response_minutes}m` : '—'}`}
+          sub={`Median response: ${data.median_first_response_minutes != null ? `${data.median_first_response_minutes}m` : '-'}`}
         />
 
         <BentoCard span="span-6" label="Human oversight">
@@ -141,7 +141,7 @@ export default function Insights({
           <Eyebrow>Decision-Model Health</Eyebrow>
           {jev.live_count === 0 ? (
             <p className="card-sub">
-              <strong>No live Jev analyses yet</strong> — current estimates are from local rules (offline).
+              <strong>No live Jev analyses yet</strong> - current estimates are from local rules (offline).
             </p>
           ) : (
             <p className="card-sub">
@@ -156,7 +156,7 @@ export default function Insights({
           <div className="mini-grid">
             <div className="mini">
               <Eyebrow>Avg confidence</Eyebrow>
-              <strong>{jev.live_count === 0 ? '—' : jev.avg_confidence != null ? `${Math.round(jev.avg_confidence * 100)}%` : '—'}</strong>
+              <strong>{jev.live_count === 0 ? '-' : jev.avg_confidence != null ? `${Math.round(jev.avg_confidence * 100)}%` : '-'}</strong>
             </div>
             <div className="mini">
               <Eyebrow>Low-confidence rate</Eyebrow>
@@ -168,7 +168,7 @@ export default function Insights({
             </div>
             <div className="mini">
               <Eyebrow>Avg latency / attention</Eyebrow>
-              <strong>{jev.avg_latency_ms != null ? `${jev.avg_latency_ms}ms` : '—'} · {jev.attention_flag_count}</strong>
+              <strong>{jev.avg_latency_ms != null ? `${jev.avg_latency_ms}ms` : '-'} · {jev.attention_flag_count}</strong>
             </div>
           </div>
         </BentoCard>
@@ -239,7 +239,7 @@ export default function Insights({
                 </tr>
               </thead>
               <tbody>
-                {cal.bins.map((b) => (
+                {(cal.bins || []).map((b) => (
                   <tr key={b.bin}>
                     <td><strong>{b.bin}</strong></td>
                     <td style={{ fontVariantNumeric: 'tabular-nums' }}>{b.count}</td>

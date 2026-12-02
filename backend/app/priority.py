@@ -1,4 +1,4 @@
-"""Explainable case priority scoring (0–100) — never alters risk_engine score or band."""
+"""Explainable case priority scoring (0–100) - never alters risk_engine score or band."""
 from __future__ import annotations
 
 import datetime
@@ -89,7 +89,7 @@ def priority_score(case: dict[str, Any], now: Optional[datetime.datetime] = None
             "name": "risk",
             "weight": 40,
             "contribution": c_risk,
-            "reason": f"Risk {band or 'unassessed'} ({int(risk_num) if risk_num is not None else '—'})",
+            "reason": f"Risk {band or 'unassessed'} ({int(risk_num) if risk_num is not None else '-'})",
         },
         {
             "name": "jev_urgency",

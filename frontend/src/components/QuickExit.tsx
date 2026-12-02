@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { LogOut } from 'lucide-react';
+import { t, useLang } from '../i18n';
 
 /* Persistent safety control for the victim-facing side.
    Leaves this site immediately without any frightening language. */
 export default function QuickExit() {
+  const lang = useLang();
   const lastKeyRef = useRef<{ key: string; ts: number }>({ key: '', ts: 0 });
 
   function exit() {
@@ -44,10 +46,10 @@ export default function QuickExit() {
     <button
       className="quick-exit"
       onClick={exit}
-      title="Quick exit (or press Tab or Caps Lock twice)"
-      aria-label="Quick exit — leave this site immediately (or press Tab or Caps Lock twice)"
+      title={`${t(lang, 'quick_exit')} (Tab x2 / CapsLock x2)`}
+      aria-label={`${t(lang, 'quick_exit')} - leave this site immediately (or press Tab or Caps Lock twice)`}
     >
-      <LogOut size={16} aria-hidden="true" /> Quick Exit
+      <LogOut size={16} aria-hidden="true" /> {t(lang, 'quick_exit')}
     </button>
   );
 }

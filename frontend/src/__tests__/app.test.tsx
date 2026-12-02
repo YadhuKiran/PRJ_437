@@ -576,4 +576,24 @@ describe('SafeReport UI', () => {
     expect(await screen.findByText(/90\.2%/)).toBeInTheDocument();
     vi.restoreAllMocks();
   });
+
+  it('Theme toggle switches between white and dark theme', () => {
+    render(<App />);
+    expect(document.documentElement.dataset.theme).toBe('light');
+    fireEvent.click(screen.getByRole('button', { name: /Dark/i }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(localStorage.getItem('theme')).toBe('dark');
+    fireEvent.click(screen.getByRole('button', { name: /White/i }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(localStorage.getItem('theme')).toBe('light');
+  });
+
+  it('Language switcher translates overall public page content', () => {
+    render(<App />);
+    const select = screen.getByLabelText(/Language/i);
+    fireEvent.change(select, { target: { value: 'hi' } });
+    expect(screen.getByRole('heading', { name: /नियंत्रण आपके हाथ में है/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /घटना की रिपोर्ट करें/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /तुरंत बाहर निकलें/i })).toBeInTheDocument();
+  });
 });

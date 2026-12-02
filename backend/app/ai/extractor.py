@@ -1,7 +1,7 @@
 """Local deterministic structured field extractor (zero network calls).
 
 Extracts proposed structured fields from raw narrative text BEFORE PII redaction.
-Stores only field values (encrypted in DB) and character offsets (char_start, char_end) —
+Stores only field values (encrypted in DB) and character offsets (char_start, char_end) -
 never raw narrative snippets.
 """
 from __future__ import annotations

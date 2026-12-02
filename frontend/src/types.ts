@@ -1,4 +1,4 @@
-/* Shared domain types (mirror backend contracts — do not drift). */
+/* Shared domain types (mirror backend contracts - do not drift). */
 export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH';
 
 export interface ReportItem {

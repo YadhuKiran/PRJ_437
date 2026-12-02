@@ -1,7 +1,7 @@
 """NEW AI endpoints (additive only):
-POST /api/reports/{id}/ai-analysis  — generate AI analysis (case_handler, admin)
-GET  /api/reports/{id}/ai-analysis  — retrieve analysis (admin, case_handler, viewer)
-POST /api/reports/{id}/override-risk — human override (case_handler, admin)
+POST /api/reports/{id}/ai-analysis  - generate AI analysis (case_handler, admin)
+GET  /api/reports/{id}/ai-analysis  - retrieve analysis (admin, case_handler, viewer)
+POST /api/reports/{id}/override-risk - human override (case_handler, admin)
 """
 import datetime
 import hashlib
@@ -210,7 +210,7 @@ def generate_analysis(report_id: int, staff: User = Depends(require_roles("admin
     else:
         for k, v in payload.items():
             setattr(row, k, v)
-        # regenerating clears a prior human override? No — keep override history; reset it.
+        # regenerating clears a prior human override? No - keep override history; reset it.
         row.human_override = None
         row.override_reason = None
         row.override_by = None

@@ -44,7 +44,7 @@ export default function Security({ onOpenTeam }: { onOpenTeam?: () => void }) {
     setVerifying(true);
     try {
       const r = await api('/api/ai/verify', { method: 'POST', body: JSON.stringify({}) });
-      setVerify(`${r.score}/100 ${r.level} — ${(r.reasons || []).join(', ') || 'no strong indicators'}`);
+      setVerify(`${r.score}/100 ${r.level} - ${(r.reasons || []).join(', ') || 'no strong indicators'}`);
       setVerifyDetail(r);
     } catch (e: unknown) {
       setMsg(e instanceof Error ? e.message : 'Verification failed.');
@@ -80,7 +80,7 @@ export default function Security({ onOpenTeam }: { onOpenTeam?: () => void }) {
           <p><strong>Provider:</strong> {status.provider} · <strong>Model snapshot:</strong> {status.model_snapshot || status.model}</p>
           <p>
             <strong>Privacy mode:</strong> {status.privacy_mode || 'Cloud'} ·{' '}
-            <strong>Status:</strong> {status.jev_configured ? `Configured (${status.key_hint})` : 'Not configured — offline local rules'}
+            <strong>Status:</strong> {status.jev_configured ? `Configured (${status.key_hint})` : 'Not configured - offline local rules'}
           </p>
           <p className="card-sub" style={{ wordBreak: 'break-all' }}>Host: {status.jev_host}</p>
           <p className="card-sub">{status.note}</p>
@@ -105,10 +105,10 @@ export default function Security({ onOpenTeam }: { onOpenTeam?: () => void }) {
                         {isNoul ? (
                           <div className="prob-track"><div className="prob-fill" style={{ width: `${pct}%` }} /></div>
                         ) : (
-                          <strong style={{ fontSize: 13, textTransform: 'capitalize' }}>{String(ans.answer || '—')}</strong>
+                          <strong style={{ fontSize: 13, textTransform: 'capitalize' }}>{String(ans.answer || '-')}</strong>
                         )}
                         <span style={{ fontSize: 12, textAlign: 'right' }}>
-                          {isNoul ? `${pct}%` : ans.confidence != null ? `${Math.round(ans.confidence * 100)}%` : '—'}
+                          {isNoul ? `${pct}%` : ans.confidence != null ? `${Math.round(ans.confidence * 100)}%` : '-'}
                         </span>
                       </div>
                     );

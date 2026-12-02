@@ -125,7 +125,7 @@ export default function Dashboard({ onOpen, onOpenQueue, onViewAudit, onUrgent }
                     </div>
                   </div>
                   <span className="chip" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                    Priority {r.priority_score != null ? Math.round(r.priority_score) : '—'}
+                    Priority {r.priority_score != null ? Math.round(r.priority_score) : '-'}
                   </span>
                 </li>
               ))}

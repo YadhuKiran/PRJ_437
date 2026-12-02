@@ -8,7 +8,7 @@ type QueueTab = 'unassigned' | 'me' | 'needs_review' | 'overdue' | 'follow_up_du
 function slaInfo(r: ReportItem): { label: string; cls: 'ok' | 'soon' | 'overdue' } {
   if (r.status === 'closed' || r.first_response_at) return { label: 'Responded', cls: 'ok' };
   if (r.is_overdue) return { label: 'Overdue', cls: 'overdue' };
-  if (!r.sla_due_at) return { label: '—', cls: 'ok' };
+  if (!r.sla_due_at) return { label: '-', cls: 'ok' };
   const diffMs = new Date(r.sla_due_at + (r.sla_due_at.endsWith('Z') ? '' : 'Z')).getTime() - Date.now();
   if (diffMs <= 0) return { label: 'Overdue', cls: 'overdue' };
   const hrs = Math.floor(diffMs / 3600000);
@@ -230,8 +230,8 @@ export default function Cases({
                       )}
                     </td>
                     <td><RiskBadge level={r.final_level || r.risk_level} score={r.risk_score} /></td>
-                    <td style={{ textTransform: 'capitalize' }}>{r.jev_urgency || '—'}</td>
-                    <td style={{ textTransform: 'capitalize' }}>{r.jev_pathway || '—'}</td>
+                    <td style={{ textTransform: 'capitalize' }}>{r.jev_urgency || '-'}</td>
+                    <td style={{ textTransform: 'capitalize' }}>{r.jev_pathway || '-'}</td>
                     <td>
                       {r.assigned_to ? r.assigned_to : (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
@@ -249,7 +249,7 @@ export default function Cases({
                       )}
                     </td>
                     <td><span className={`sla-chip ${sla.cls}`}>{sla.label}</span></td>
-                    <td>{r.needs_review ? <span className="sla-chip soon">Needs review</span> : '—'}</td>
+                    <td>{r.needs_review ? <span className="sla-chip soon">Needs review</span> : '-'}</td>
                     <td><StatusBadge status={r.status} /></td>
                   </tr>
                 );

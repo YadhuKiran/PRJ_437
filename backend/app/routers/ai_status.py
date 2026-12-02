@@ -1,9 +1,9 @@
 """AI provider status + live Jev verification (staff only).
 
-- GET /api/ai/status — which provider is active, whether a Jev key is
+- GET /api/ai/status - which provider is active, whether a Jev key is
   configured (never leaks the key), host + model. Used by the dashboard
   security card and the paper's calibration experiment.
-- POST /api/ai/verify — runs ONE live Jev call on a supplied narrative
+- POST /api/ai/verify - runs ONE live Jev call on a supplied narrative
   (or the canonical demo narrative) and returns score/level/meta WITHOUT
   touching the DB. Proves the live key works on Replit.
 """

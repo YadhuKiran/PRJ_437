@@ -19,7 +19,7 @@ import Evaluation from './pages/Evaluation';
 import DataInspector from './pages/DataInspector';
 import { BentoGrid, BentoCard } from './components/ui';
 import type { PublicView, StaffView } from './types';
-import { t, type Lang } from './i18n';
+import { LangContext, t, type Lang } from './i18n';
 
 export default function App() {
   const [mode, setMode] = useState<'public' | 'staff'>('public');
@@ -32,9 +32,21 @@ export default function App() {
   const [logged, setLogged] = useState(!!localStorage.getItem('token'));
   const [urgent, setUrgent] = useState(0);
   const [lang, setLang] = useState<Lang>('en');
+  const [theme, setTheme] = useState<'light' | 'dark'>(
+    () => (localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'),
+  );
   const [disguised, setDisguised] = useState(
     () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('disguise') === '1',
   );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  function toggleTheme() {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }
 
   useEffect(() => {
     const onExpired = () => {
@@ -71,7 +83,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <LangContext.Provider value={lang}>
       <TopNavigation
         mode={mode}
         view={mode === 'public' ? publicView : openId != null ? 'cases' : staffView}
@@ -83,13 +95,15 @@ export default function App() {
         lang={lang}
         setLang={setLang}
         onDisguise={() => setDisguised(true)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
-      {/* Staff entry point — visible from the public side without exposing the workspace */}
+      {/* Staff entry point - visible from the public side without exposing the workspace */}
       {mode === 'public' && (
         <div style={{ maxWidth: 'var(--max)', margin: '0 auto', padding: '12px 20px 0', textAlign: 'right' }}>
           <button className="btn ghost" style={{ padding: '7px 14px', fontSize: 14 }} onClick={() => setMode('staff')}>
-            Staff sign in
+            {t(lang, 'staff_sign_in')}
           </button>
         </div>
       )}
@@ -118,14 +132,14 @@ export default function App() {
               submittedCase ? (
                 <BentoGrid>
                   <BentoCard span="span-12" label="Report submitted">
-                    <h2>Your report is submitted.</h2>
-                    <p><strong>Your Case ID: {submittedCase}</strong></p>
+                    <h2>{t(lang, 'report_submitted_title')}</h2>
+                    <p><strong>{t(lang, 'your_case_id')} {submittedCase}</strong></p>
                     {submittedPassphrase && (
-                      <p><strong>Tracking passphrase: {submittedPassphrase}</strong> — keep both somewhere safe to track or withdraw your report.</p>
+                      <p><strong>{t(lang, 'your_passphrase')} {submittedPassphrase}</strong> - {t(lang, 'passphrase_note')}</p>
                     )}
                     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                      <button className="btn" onClick={() => goPublic('track')}>Track my report</button>
-                      <button className="btn secondary" onClick={() => { setSubmittedCase(''); setSubmittedPassphrase(''); }}>Submit another</button>
+                      <button className="btn" onClick={() => goPublic('track')}>{t(lang, 'track_my_report')}</button>
+                      <button className="btn secondary" onClick={() => { setSubmittedCase(''); setSubmittedPassphrase(''); }}>{t(lang, 'submit_another')}</button>
                     </div>
                   </BentoCard>
                 </BentoGrid>
@@ -143,7 +157,7 @@ export default function App() {
           <div style={{ marginTop: 24 }}>
             <StaffLogin onLogin={() => { setLogged(true); setStaffView('dashboard'); }} />
             <p className="meta" style={{ textAlign: 'center', marginTop: 12 }}>
-              <button className="btn ghost" onClick={() => setMode('public')}>← Back to public site</button>
+              <button className="btn ghost" onClick={() => setMode('public')}>← {t(lang, 'back_to_public')}</button>
             </p>
           </div>
         )}
@@ -184,6 +198,6 @@ export default function App() {
       </main>
 
       {mode === 'public' && <QuickExit />}
-    </>
+    </LangContext.Provider>
   );
 }

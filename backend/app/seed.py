@@ -1,4 +1,4 @@
-"""Seed demo users & 8 varied demo cases (dev/demo only — refused when ENV=production).
+"""Seed demo users & 8 varied demo cases (dev/demo only - refused when ENV=production).
 
 Run: python -m app.seed (from backend/)
 Set SEED_DEMO=1 to create canonical SR-45012 + 7 varied cases (unassigned HIGH,

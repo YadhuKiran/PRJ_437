@@ -15,7 +15,7 @@ LLM_API_URL = os.getenv("LLM_API_URL", "")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini")
 
-# Jev decision layer (TypeSafe System One, hosted — NOT open source).
+# Jev decision layer (TypeSafe System One, hosted - NOT open source).
 # Two hosts, same contract (verified Sept 2026):
 #   TypeSafe (early-access key): POST https://api.typesafe.ai/v1/systemone
 #       key from tokenra.io -> TYPESAFE_API_KEY / JEV_API_KEY, "sk-..." prefix

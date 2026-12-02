@@ -82,7 +82,7 @@ class TestPhase9B(unittest.TestCase):
             "reporter_type": "victim",
             "location": "Pune",
             "contact": cls.sentinel_contact,
-            "description": f"{cls.sentinel_narrative} — he hit me with a knife yesterday.",
+            "description": f"{cls.sentinel_narrative} - he hit me with a knife yesterday.",
         }).json()
         cls.rid = sub["id"]
         cls.cid = sub["case_id"]

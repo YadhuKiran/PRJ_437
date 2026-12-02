@@ -2,19 +2,9 @@ import { useEffect, useState } from 'react';
 import { Search, Trash2, Send, Eye, EyeOff, Edit3 } from 'lucide-react';
 import { api } from '../api';
 import { BentoGrid, BentoCard, Eyebrow, StatusBadge } from '../components/ui';
+import { t, useLang } from '../i18n';
 
 const STAGE_ORDER = ['new', 'under_review', 'closed'];
-const STAGE_LABEL: Record<string, string> = {
-  new: 'Submitted', under_review: 'Under Review', closed: 'Resolved / Closed',
-};
-
-const NEXT_STEPS = [
-  'Submitted — your report is stored securely.',
-  'A caseworker is assigned to review your report.',
-  'Reviewed — a caseworker assesses support options.',
-  'Support options shared — safe resources or follow-up via your chosen preferences.',
-  'Closed — resolved or withdrawn at your request.',
-];
 
 interface MsgItem {
   id: number;
@@ -52,6 +42,19 @@ export default function TrackReport({
   initialCaseId?: string;
   initialPassphrase?: string;
 }) {
+  const lang = useLang();
+  const stageLabel: Record<string, string> = {
+    new: t(lang, 'tr_status_submitted'),
+    under_review: t(lang, 'tr_status_review'),
+    closed: t(lang, 'tr_status_closed'),
+  };
+  const nextSteps = [
+    t(lang, 'tr_step_1'),
+    t(lang, 'tr_step_2'),
+    t(lang, 'tr_step_3'),
+    t(lang, 'tr_step_4'),
+    t(lang, 'tr_step_5'),
+  ];
   const [caseId, setCaseId] = useState(initialCaseId);
   const [passphrase, setPassphrase] = useState(initialPassphrase);
   const [result, setResult] = useState<{ case_id: string; status: string; assigned?: boolean } | null>(null);
@@ -127,7 +130,7 @@ export default function TrackReport({
         syncEditFields(det);
       }
     } catch {
-      // Never expose whether an ID exists vs. wrong passphrase — single calm message.
+      // Never expose whether an ID exists vs. wrong passphrase - single calm message.
       setMsg('We could not find a matching report. Check your Case ID and passphrase.');
     } finally {
       setLoading(false);
@@ -210,28 +213,28 @@ export default function TrackReport({
 
   return (
     <div className="fade-in">
-      <h2 style={{ fontSize: 'var(--fs-section)', color: 'var(--navy-900)' }}>Track your report</h2>
-      <p className="card-sub">Only status and secure messages are shown here — never your incident details.</p>
+      <h2 style={{ fontSize: 'var(--fs-section)', color: 'var(--navy-900)' }}>{t(lang, 'tr_title')}</h2>
+      <p className="card-sub">{t(lang, 'tr_sub')}</p>
       <BentoGrid>
-        <BentoCard span="span-6" label="Track your report">
-          <Eyebrow>Track your report</Eyebrow>
+        <BentoCard span="span-6" label={t(lang, 'tr_title')}>
+          <Eyebrow>{t(lang, 'tr_title')}</Eyebrow>
           <form onSubmit={lookup} className="field">
-            <label htmlFor="tr-id">Case ID</label>
+            <label htmlFor="tr-id">{t(lang, 'tr_case_id')}</label>
             <input
               id="tr-id" value={caseId} onChange={(e) => setCaseId(e.target.value)}
               placeholder="SR-_____"
               autoComplete="off" style={{ textTransform: 'uppercase' }}
             />
-            <label htmlFor="tr-pass" style={{ marginTop: 10 }}>Tracking passphrase</label>
+            <label htmlFor="tr-pass" style={{ marginTop: 10 }}>{t(lang, 'tr_passphrase')}</label>
             <input
               id="tr-pass" value={passphrase} onChange={(e) => setPassphrase(e.target.value)}
-              placeholder="e.g. amber-cedar-river"
+              placeholder={t(lang, 'tr_passphrase_ph')}
               autoComplete="off"
             />
             {msg && <p className="error-text" role="alert">{msg}</p>}
             <div style={{ marginTop: 12 }}>
               <button className="btn" type="submit" disabled={loading}>
-                <Search size={16} aria-hidden="true" /> {loading ? 'Checking…' : 'View Status'}
+                <Search size={16} aria-hidden="true" /> {loading ? t(lang, 'tr_checking') : t(lang, 'tr_check_btn')}
               </button>
             </div>
           </form>
@@ -240,7 +243,7 @@ export default function TrackReport({
         <BentoCard span="span-6" label="Case status">
           <Eyebrow>Case status</Eyebrow>
           {!result ? (
-            <p className="card-sub">Enter your Case ID and passphrase to see where your report stands.</p>
+            <p className="card-sub">{t(lang, 'tr_sub')}</p>
           ) : (
             <div>
               <h3>CASE {result.case_id}</h3>
@@ -254,7 +257,7 @@ export default function TrackReport({
                 {STAGE_ORDER.map((s, i) => (
                   <li key={s} className={i <= stageIdx ? 'done' : ''}>
                     <span className="t-dot" aria-hidden="true" />
-                    <div className="t-action">{STAGE_LABEL[s]}</div>
+                    <div className="t-action">{stageLabel[s]}</div>
                     <div className="t-sub">
                       {i < stageIdx ? 'Completed' : i === stageIdx ? 'Current stage' : 'Pending'}
                     </div>
@@ -268,7 +271,7 @@ export default function TrackReport({
                   onClick={withdraw}
                   disabled={loading}
                 >
-                  <Trash2 size={14} aria-hidden="true" /> Withdraw report
+                  <Trash2 size={14} aria-hidden="true" /> {t(lang, 'tr_withdraw_btn')}
                 </button>
               )}
               {withdrawnMsg && <p className="card-sub" role="status" style={{ marginTop: 8 }}>{withdrawnMsg}</p>}
@@ -401,7 +404,7 @@ export default function TrackReport({
                     style={{
                       padding: '10px 12px',
                       borderRadius: 'var(--r-inner)',
-                      background: m.sender === 'staff' ? 'var(--card-warm)' : '#eef2ff',
+                      background: m.sender === 'staff' ? 'var(--card-warm)' : 'var(--blue-soft)',
                       border: '1px solid var(--line)',
                     }}
                   >
@@ -412,7 +415,7 @@ export default function TrackReport({
                       try {
                         const card = JSON.parse(m.body);
                         return (
-                          <div style={{ marginTop: 6, padding: 10, borderRadius: 8, background: '#ffffff', border: '1px solid var(--line)' }}>
+                          <div style={{ marginTop: 6, padding: 10, borderRadius: 8, background: 'var(--card)', border: '1px solid var(--line)' }}>
                             <strong>{card.title}</strong>
                             <p className="card-sub" style={{ margin: '4px 0 8px' }}>{card.note}</p>
                             <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13 }}>
@@ -439,12 +442,12 @@ export default function TrackReport({
                   id="tr-msg"
                   value={reply}
                   onChange={(e) => setReply(e.target.value)}
-                  placeholder="Write a message to your caseworker…"
+                  placeholder={t(lang, 'tr_reply_ph')}
                   rows={3}
                 />
                 <div style={{ marginTop: 8 }}>
                   <button className="btn secondary" type="submit" disabled={sending || !reply.trim()}>
-                    <Send size={15} aria-hidden="true" /> {sending ? 'Sending…' : 'Send message'}
+                    <Send size={15} aria-hidden="true" /> {sending ? '...' : t(lang, 'tr_send')}
                   </button>
                 </div>
               </form>
@@ -452,17 +455,15 @@ export default function TrackReport({
           </BentoCard>
         )}
 
-        <BentoCard span="span-12" label="What happens next">
-          <Eyebrow>What happens next</Eyebrow>
+        <BentoCard span="span-12" label={t(lang, 'tr_next_steps_title')}>
+          <Eyebrow>{t(lang, 'tr_next_steps_title')}</Eyebrow>
           <ol style={{ margin: '8px 0 0', paddingLeft: 20, display: 'grid', gap: 6 }}>
-            {NEXT_STEPS.map((step) => (
+            {nextSteps.map((step) => (
               <li key={step} className="card-sub" style={{ margin: 0 }}>{step}</li>
             ))}
           </ol>
           <p className="card-sub" style={{ marginTop: 12 }}>
-            This is not an emergency service. If you are in immediate danger, call{' '}
-            <a href="tel:112" style={{ fontWeight: 700 }}>112</a> or{' '}
-            <a href="tel:181" style={{ fontWeight: 700 }}>181</a> (Women Helpline).
+            {t(lang, 'not_emergency')} {t(lang, 'emergency_detail')}
           </p>
         </BentoCard>
       </BentoGrid>

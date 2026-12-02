@@ -32,7 +32,7 @@ def register(body: RegisterIn, db: Session = Depends(get_db)):
     user_count = db.query(User).count()
     if user_count > 0:
         # require admin for subsequent registrations
-        from fastapi.security import HTTPBearer  # noqa — keeps import graph simple
+        from fastapi.security import HTTPBearer  # noqa - keeps import graph simple
 
         raise HTTPException(status_code=403, detail="Registration is admin-only after bootstrap")
     if body.role not in ("admin", "case_handler", "viewer"):

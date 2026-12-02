@@ -1,4 +1,4 @@
-"""Jev decision-layer provider (TypeSafe System One) — REAL cloud integration.
+"""Jev decision-layer provider (TypeSafe System One) - REAL cloud integration.
 
 Verified contract (POST {host}/v1/systemone):
   Headers: Authorization: Bearer <key>, Content-Type: application/json
@@ -89,7 +89,7 @@ QUESTIONS_BATCH_2 = {
         "type": "noul",
         "instructions": "Should this case require human review before any automated routing?",
         "criteria": {
-            "true": "Any risk, ambiguity, or safety implication — default to review",
+            "true": "Any risk, ambiguity, or safety implication - default to review",
             "false": "Purely informational with clearly no risk",
         },
     },
@@ -210,7 +210,7 @@ def _post_jev(state: str, questions: dict, timeout: int = 15) -> dict:
         except Exception:
             detail = ""
         if e.code == 401:
-            raise RuntimeError(f"Jev auth failed (401 — wrong host/key pair). {detail}")
+            raise RuntimeError(f"Jev auth failed (401 - wrong host/key pair). {detail}")
         if e.code == 429:
             raise RuntimeError(f"Jev quota exceeded (429). {detail}")
         raise RuntimeError(f"Jev request failed ({e.code}). {detail}")
@@ -450,7 +450,7 @@ def verify_live(narrative: str, reporter_type: str = "victim") -> dict:
     provider = JevProvider()
     ai = provider.analyze(narrative, reporter_type=reporter_type)
     if not provider.last_meta.get("live"):
-        raise RuntimeError("Jev key not configured — running offline path")
+        raise RuntimeError("Jev key not configured - running offline path")
     score, level, reasons = calculate_risk(ai)
     meta = provider.last_meta
     needs_review, review_reasons, attention_flag = evaluate_review_routing(
