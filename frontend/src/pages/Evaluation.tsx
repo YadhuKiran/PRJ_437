@@ -15,6 +15,7 @@ interface EvalRunData {
     per_indicator: Record<string, { precision: number; recall: number; f1: number; tp: number; fp: number; fn: number }>;
     confusion_matrix: Record<string, Record<string, number>>;
     misclassified: { id: string; lang: string; category: string; expected: string; predicted: string; score: number }[];
+    note?: string;
   };
 }
 
@@ -38,7 +39,11 @@ export default function Evaluation() {
     try {
       const res = await api(`/api/admin/evaluation/run?provider=${provider}`, { method: 'POST' });
       setRun(res);
-      setMsg(`Completed ${provider} evaluation on ${res.n} cases.`);
+      setMsg(
+        res.metrics?.note
+          ? `Completed ${provider} evaluation on ${res.n} cases. ${res.metrics.note}`
+          : `Completed ${provider} evaluation on ${res.n} cases.`,
+      );
     } catch (e: unknown) {
       setMsg(e instanceof Error ? e.message : 'Evaluation run failed.');
     } finally {

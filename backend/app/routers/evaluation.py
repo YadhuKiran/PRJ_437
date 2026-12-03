@@ -54,6 +54,7 @@ def _prf(tp: int, fp: int, fn: int) -> dict[str, float]:
 
 def _run_eval_dataset(cases: list[dict], provider_mode: str) -> dict:
     provider = JevProvider() if provider_mode == "live" else MockProvider()
+    offline_fallback = MockProvider()
     ind_counts = {k: {"tp": 0, "fp": 0, "fn": 0} for k in INDICATORS}
     confusion = {exp: {pred: 0 for pred in LEVELS} for exp in LEVELS}
     by_lang: dict[str, dict[str, int]] = defaultdict(lambda: {"correct": 0, "total": 0})
@@ -62,6 +63,9 @@ def _run_eval_dataset(cases: list[dict], provider_mode: str) -> dict:
     correct = 0
     high_total = 0
     high_tp = 0
+    fallback_count = 0
+    live_error = ""
+    live_aborted = False
 
     for c in cases:
         cid = c["id"]
@@ -69,8 +73,24 @@ def _run_eval_dataset(cases: list[dict], provider_mode: str) -> dict:
         cat = c["category"]
         exp_lvl = c["expected_level"]
         exp_ind = c["expected_indicators"]
+        narrative = c.get("description") or c.get("text") or ""
 
-        raw = provider.analyze(c["text"])
+        if provider_mode == "live" and not live_aborted:
+            try:
+                raw = provider.analyze(narrative)
+            except Exception as exc:
+                fallback_count += 1
+                if not live_error:
+                    live_error = str(exc)[:200]
+                if any(tok in live_error for tok in ("401", "402", "429", "insufficient_quota")):
+                    live_aborted = True
+                raw = offline_fallback.analyze(narrative)
+        elif provider_mode == "live":
+            fallback_count += 1
+            raw = offline_fallback.analyze(narrative)
+        else:
+            raw = provider.analyze(narrative)
+
         ai = raw if isinstance(raw, AIAnalysisResult) else validate_ai_output(raw)
         score, pred_lvl, _ = calculate_risk(ai)
         pred_ind = _extract_indicators(ai)
@@ -106,7 +126,7 @@ def _run_eval_dataset(cases: list[dict], provider_mode: str) -> dict:
             })
 
     n = len(cases)
-    return {
+    out = {
         "n": n,
         "level_accuracy": round(correct / n, 4) if n > 0 else 0.0,
         "high_recall": round(high_tp / high_total, 4) if high_total > 0 else 0.0,
@@ -116,6 +136,10 @@ def _run_eval_dataset(cases: list[dict], provider_mode: str) -> dict:
         "by_category": {k: {**v, "accuracy": round(v["correct"] / v["total"], 4) if v["total"] else 0.0} for k, v in by_cat.items()},
         "misclassified": misclassified,
     }
+    if fallback_count:
+        out["fallback_count"] = fallback_count
+        out["note"] = f"Live Jev fell back to offline rules on {fallback_count}/{n} cases ({live_error or 'unavailable'})."
+    return out
 
 
 @router.post("/evaluation/run", response_model=dict)
